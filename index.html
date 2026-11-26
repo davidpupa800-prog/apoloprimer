@@ -1448,7 +1448,7 @@ $('optimizeMoviesBtn').onclick=async()=>{
  const button=$('optimizeMoviesBtn');button.disabled=true;
  say('uploadStatus','Optimizando la entrega de los videos guardados…');
  try{
-  const response=await fetch('https://apoloprimer-r2-api-production.up.railway.app/optimize-existing',{
+  const response=await fetch(APOLO_R2_API+'/optimize-existing',{
    method:'POST',headers:{'Authorization':`Bearer ${await freshToken()}`,'Content-Type':'application/json'},body:JSON.stringify({})
   });
   const data=await response.json().catch(()=>({}));
@@ -1741,7 +1741,7 @@ async function doUpload(){
  say('uploadStatus','Preparando subida segura a Cloudflare R2…');
  const safe=s=>s.replace(/[^a-z0-9._-]/gi,'_');
  async function apiPost(path,body){
-  const response=await fetch('https://apoloprimer-r2-api-production.up.railway.app'+path,{
+  const response=await fetch(APOLO_R2_API+path,{
    method:'POST',headers:{'Authorization':`Bearer ${await freshToken()}`,'Content-Type':'application/json'},body:JSON.stringify(body)
   });
   const data=await response.json().catch(()=>({}));
@@ -1761,6 +1761,7 @@ async function doUpload(){
  }
  async function uploadMovieMultipart(file){
   const created=await apiPost('/multipart/create',{fileName:safe(file.name),contentType:file.type,size:file.size});
+  try{
   const chunkSize=32*1024*1024, total=Math.ceil(file.size/chunkSize), parts=[];
   for(let i=0;i<total;i++){
    const partNumber=i+1, blob=file.slice(i*chunkSize,Math.min(file.size,(i+1)*chunkSize));
@@ -1780,6 +1781,7 @@ async function doUpload(){
   }
   say('uploadStatus','Uniendo las partes en Cloudflare R2…');
   await apiPost('/multipart/complete',{key:created.key,uploadId:created.uploadId,parts});
+  }catch(e){apiPost('/multipart/abort',{key:created.key,uploadId:created.uploadId}).catch(()=>{});throw e}
   return {key:created.key,playbackUrl:created.playbackUrl};
  }
  try{
