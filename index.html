@@ -1025,7 +1025,10 @@ $('authSubmit').onclick=async()=>{if(!supabase)return;const btn=$('authSubmit');
 async function freshToken(){try{const {data}=await supabase.auth.getSession();if(data?.session)session=data.session}catch{}return session?.access_token||''}
 // Pósteres en alta resolución para el destacado
 function hiRes(u){return String(u||'').replace('/poster/small/','/poster/large/')}
-function toHttps(u){return typeof u==='string'&&location.protocol==='https:'?u.replace(/^http:\/\//i,'https://'):u}
+// Videos servidos directo desde Cloudflare R2 (el antiguo servidor apoloprimer-r2-api ya no existe)
+const R2_PUBLIC='https://pub-8e68d6db7daf4052966d45e53ba2aa5f.r2.dev';
+const r2Url=key=>R2_PUBLIC+'/'+String(key||'').split('/').map(encodeURIComponent).join('/');
+function toHttps(u){if(typeof u!=='string')return u;const m=u.match(/apoloprimer-r2-api[^/]*\/(?:stream|download)\?(?:.*&)?key=([^&]+)/i);if(m)return r2Url(decodeURIComponent(m[1]));return location.protocol==='https:'?u.replace(/^http:\/\//i,'https://'):u}
 async function loadMovies(){
  const {data,error}=await supabase.from('movies').select('*').order('created_at',{ascending:false});
  if(error){$('movies').textContent='No se pudo cargar el catálogo.';return}movies=(data||[]).map(m=>({...m,video_url:toHttps(m.video_url),cover_url:toHttps(m.cover_url)}));renderMovies();refreshHomeCategoryMenu();refreshPosterMovieSelect();
@@ -1429,7 +1432,7 @@ $('downloadModal').addEventListener('click',e=>{if(e.target===$('downloadModal')
 $('downloadStart').addEventListener('click',()=>{
  const movie=downloadMovie;if(!movie||!movie.video_path)return;
  const filename=(movie.title||'apoloprimer-video').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').slice(0,90)+'.'+(String(movie.video_path).toLowerCase().endsWith('.webm')?'webm':'mp4');
- const url=APOLO_R2_API+'/download?key='+encodeURIComponent(movie.video_path)+'&filename='+encodeURIComponent(filename);
+ const url=r2Url(movie.video_path)+'?filename='+encodeURIComponent(filename);
  const a=document.createElement('a');a.href=url;a.rel='noopener';a.style.display='none';document.body.append(a);a.click();a.remove();
  saveDownloadHistory({id:String(movie.id),title:movie.title,poster:movie.cover_url||'',url,createdAt:new Date().toISOString()});
  $('downloadStatus').textContent='Solicitud enviada al navegador. Revisa el gestor de descargas de tu dispositivo.';
