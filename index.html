@@ -1333,6 +1333,32 @@ $('searchJump').onclick=()=>{if(!$('accountModal').classList.contains('hidden'))
 
 let activeMovie=null,playerLocked=false,playerHideTimer=null,roomCinemaActive=false;
 const solo=$('soloPlayer'),playerRoot=$('player');
+// Refuerzo de sonido: las películas tienen el audio muy bajo (≈ -40 dB de media).
+// Compresor + ganancia + limitador, y un realce suave de voces. Requiere CORS (solo en el dominio publicado).
+const audioBoost=(()=>{
+ const enabled=location.origin==='https://apoloprimer-production.up.railway.app'&&!!(window.AudioContext||window.webkitAudioContext);
+ let ctx=null;const done=new WeakSet();
+ function prepare(v){if(enabled&&v&&!v.crossOrigin)v.crossOrigin='anonymous'}
+ function attach(v){
+  if(!enabled||!v||done.has(v))return;
+  try{
+   ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+   const src=ctx.createMediaElementSource(v);
+   const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=60;
+   const voice=ctx.createBiquadFilter();voice.type='peaking';voice.frequency.value=2400;voice.Q.value=.9;voice.gain.value=3;
+   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-36;comp.knee.value=16;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.25;
+   const gain=ctx.createGain();gain.gain.value=3.4;
+   const lim=ctx.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;
+   src.connect(hp);hp.connect(voice);voice.connect(comp);comp.connect(gain);gain.connect(lim);lim.connect(ctx.destination);
+   done.add(v);
+  }catch(e){console.warn('Refuerzo de sonido no disponible:',e)}
+ }
+ function resume(){if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})}
+ return {prepare,attach,resume};
+})();
+[solo,$('roomPlayer')].forEach(v=>{audioBoost.prepare(v);v.addEventListener('play',()=>{audioBoost.attach(v);audioBoost.resume()})});
+document.addEventListener('pointerdown',()=>audioBoost.resume(),{passive:true});
+
 function playerSay(msg){$('playerMessage').textContent=msg;showPlayerControls()}
 function fmtTime(s){if(!Number.isFinite(s))return '0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 function syncPlayerUI(){const d=solo.duration||0,t=solo.currentTime||0;$('playerProgress').value=d?Math.round(t/d*1000):0;$('playerCurrent').textContent=fmtTime(t);$('playerDuration').textContent=fmtTime(d);$('playerTime').textContent=fmtTime(t)+' / '+fmtTime(d);const tp=$('togglePlayback'),paused=solo.paused;tp.innerHTML=paused?'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';tp.setAttribute('aria-label',paused?'Reproducir':'Pausar');['playerProgress','playerBrightness','playerVolume'].forEach(id=>paintRange($(id)))}
