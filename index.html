@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Apoloprimer — Tu cine privado</title>
 <meta name="description" content="Apoloprimer: tu cine privado. Películas, series, salas para ver con amigos y descargas en un solo lugar.">
 <meta name="theme-color" content="#07070a">
@@ -905,6 +905,9 @@ button:not(.secondary):hover::before{left:130%}
   body:has(#salas.is-active) main{padding-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){#salas .room-screen,#salas .room-badge,#salas .room-empty::after,#salas .room-empty-icon{animation:none}}
+/* Sin zoom: bloquea doble toque y evita el auto-zoom de iOS al escribir */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:1000px){input,select,textarea{font-size:16px!important}}
 </style>
 </head>
 <body><div id="introA" aria-hidden="true"><div class="ia-wrap"><div class="ia-glow"></div><div class="ia-ring"></div><div class="ia-ring r2"></div><svg viewBox="0 0 64 64"><defs><linearGradient id="iaA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="iaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient><linearGradient id="iaS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="iaC"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></clipPath></defs><g class="ia-fill"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#iaA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#iaB)"/></g><g clip-path="url(#iaC)"><rect class="ia-sheen" x="14" y="0" width="22" height="64" fill="url(#iaS)" transform="skewX(-18)"/></g><path class="ia-line" d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></svg></div><div class="ia-bar"></div></div><script>(function(){var el=document.getElementById('introA');if(!el)return;var done=function(){el.classList.add('gone')};el.addEventListener('animationend',function(e){if(e.target===el)done()});el.addEventListener('click',function(){el.style.animation='introOut .4s ease forwards'});setTimeout(done,4200)})()</script>
@@ -2265,4 +2268,9 @@ function toastMsg(text){let t=document.getElementById('apoloToast');if(!t){t=doc
 })();
 </script>
 
+<script>/* Sin zoom (iOS ignora user-scalable=no) */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let __lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-__lastTap<300&&!e.target.closest('input,textarea,select'))e.preventDefault();__lastTap=n},{passive:false});
+</script>
 </body></html>
