@@ -1403,7 +1403,7 @@ $('nextPlayer').onclick=()=>playerSay('No hay un próximo episodio asociado a es
 $('audioPlayer').onclick=()=>{const tracks=solo.textTracks;if(!tracks||!tracks.length){playerSay('Este archivo no incluye pistas de subtítulos seleccionables.');return}let i=[...tracks].findIndex(t=>t.mode==='showing');[...tracks].forEach(t=>t.mode='disabled');const next=(i+1)%tracks.length;tracks[next].mode='showing';playerSay('Subtítulos: '+(tracks[next].label||tracks[next].language||'Pista '+(next+1)))};
 
 // Descargas de archivos alojados en el bucket privado de Apoloprimer.
-const APOLO_R2_API='https://apoloprimer-r2-api-production.up.railway.app';
+const APOLO_R2_API='https://charismatic-radiance-production-c78c3357.up.railway.app';
 let downloadMovie=null;
 function getDownloadHistory(){try{return JSON.parse(localStorage.getItem('apoloDownloadHistory')||'[]')}catch{return []}}
 function saveDownloadHistory(item){const list=getDownloadHistory().filter(x=>x.id!==item.id);list.unshift(item);try{localStorage.setItem('apoloDownloadHistory',JSON.stringify(list.slice(0,40)))}catch{}renderDownloadLibrary()}
