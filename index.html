@@ -908,6 +908,51 @@ button:not(.secondary):hover::before{left:130%}
 /* Sin zoom: bloquea doble toque y evita el auto-zoom de iOS al escribir */
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:1000px){input,select,textarea{font-size:16px!important}}
+/* ---------- Perfil público (tocar nombre o foto) ---------- */
+#salas .chat-msg{display:flex;flex-direction:column;gap:3px}
+.chat-who{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;max-width:100%;margin:0 0 1px;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;cursor:pointer;min-height:0;height:auto}
+.chat-who::before{display:none!important}
+.chat-msg.mine .chat-who{align-self:flex-end;flex-direction:row-reverse}
+.chat-who b{display:inline!important;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-who:active .mini-av{transform:scale(.9)}
+.mini-av{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:50%;background:#2a2a35 center/cover no-repeat;font-size:11px;font-weight:800;color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.18);transition:transform .2s var(--ease)}
+.room-people{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.room-people:empty{display:none}
+.room-person{display:inline-flex;align-items:center;gap:7px;flex:none;height:32px;padding:0 11px 0 4px;border-radius:999px;font-size:12.5px;font-weight:600;color:#e8e8ee;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);box-shadow:none;animation:roomRise .45s var(--ease) both;transition:background .2s,transform .2s var(--ease)}
+.room-person::before{display:none!important}
+.room-person .mini-av{width:24px;height:24px}
+.room-person span:last-child{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.room-person:active{transform:scale(.94)}
+.pcard-back{position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .3s,backdrop-filter .3s,-webkit-backdrop-filter .3s}
+.pcard-back.hidden{display:none}
+.pcard-back.open{background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pcard{position:relative;width:100%;max-width:420px;overflow:hidden;border-radius:26px;background:linear-gradient(180deg,#1d1d26,#121218);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 80px -20px #000,0 0 0 1px rgba(229,9,20,.12);transform:translateY(40px) scale(.96);opacity:0;transition:transform .42s var(--ease),opacity .3s}
+.pcard-back.open .pcard{transform:none;opacity:1}
+@media(min-width:761px){.pcard-back{align-items:center}}
+.pcard-cover{height:150px;background:#1a0a0e center/cover no-repeat;transform:scale(1.12);transition:transform 1.2s var(--ease)}
+.pcard-back.open .pcard-cover{transform:scale(1)}
+.pcard-cover.empty{background:radial-gradient(120% 140% at 0 0,rgba(229,9,20,.55),transparent 60%),linear-gradient(135deg,#3a0a10,#121218)}
+.pcard-cover::after{content:"";position:absolute;left:0;right:0;top:90px;height:60px;background:linear-gradient(180deg,transparent,#1d1d26)}
+.pcard-close{position:absolute;top:12px;right:12px;z-index:2;display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none}
+#profileCard .pcard-close{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;margin:0!important;min-width:0}
+.pcard-close::before{display:none!important}
+.pcard-close svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.pcard-body{position:relative;padding:0 20px 22px;text-align:center}
+.pcard-av{width:96px;height:96px;margin:-52px auto 10px;padding:3px;border-radius:50%;background:linear-gradient(145deg,#ff3a46,#7d050d);box-shadow:0 10px 30px -8px rgba(229,9,20,.8);transform:scale(.6);opacity:0;transition:transform .5s .12s cubic-bezier(.34,1.56,.64,1),opacity .3s .12s}
+.pcard-back.open .pcard-av{transform:none;opacity:1}
+.pcard-av-img{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#2a2a35 center/cover no-repeat;border:3px solid #1d1d26;font-size:36px;font-weight:800;color:#fff}
+.pcard-name{display:flex;align-items:center;justify-content:center;gap:8px}
+.pcard-name b{font-family:var(--display);font-size:22px;font-weight:800;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard-name img{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(255,180,40,.5))}
+.pcard-user{margin-top:2px;font-size:13.5px;color:var(--muted)}
+.pcard-user:empty{display:none}
+.pcard-role{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:#3a2600;background:linear-gradient(110deg,#ffd34a,#f0a91c);box-shadow:0 6px 18px -6px rgba(255,190,40,.7)}
+.pcard-role.hidden{display:none}
+.pcard-bio{margin:14px 0 0;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.45;color:#dedee6;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);overflow-wrap:anywhere}
+.pcard-bio.empty{color:var(--muted);font-style:italic}
+.pcard-body>*:not(.pcard-av){opacity:0;transform:translateY(8px);transition:opacity .35s .2s,transform .4s .2s var(--ease)}
+.pcard-back.open .pcard-body>*{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.pcard,.pcard-av,.pcard-cover,.pcard-body>*{transition:none}}
 </style>
 </head>
 <body><div id="introA" aria-hidden="true"><div class="ia-wrap"><div class="ia-glow"></div><div class="ia-ring"></div><div class="ia-ring r2"></div><svg viewBox="0 0 64 64"><defs><linearGradient id="iaA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="iaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient><linearGradient id="iaS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="iaC"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></clipPath></defs><g class="ia-fill"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#iaA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#iaB)"/></g><g clip-path="url(#iaC)"><rect class="ia-sheen" x="14" y="0" width="22" height="64" fill="url(#iaS)" transform="skewX(-18)"/></g><path class="ia-line" d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></svg></div><div class="ia-bar"></div></div><script>(function(){var el=document.getElementById('introA');if(!el)return;var done=function(){el.classList.add('gone')};el.addEventListener('animationend',function(e){if(e.target===el)done()});el.addEventListener('click',function(){el.style.animation='introOut .4s ease forwards'});setTimeout(done,4200)})()</script>
@@ -974,6 +1019,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
     <div class="room-empty" aria-hidden="true"><div class="room-empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div><b>Elige una película</b><span>Todos en la sala la verán sincronizada</span></div>
    </div>
    <p class="muted small" id="syncStatus">La sala se sincroniza en tiempo real.</p>
+   <div class="room-people" id="roomPeople"></div>
    <label class="room-pick"><span>Película de la sala</span><select id="roomMovie"><option value="">Selecciona una película</option></select></label>
   </div>
   <aside class="chat-panel"><div class="chat-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20.500l1.500-4.800A8 8 0 1 1 21 12Z"/></svg><span>Chat en vivo</span><em class="chat-live"><i></i>En directo</em></div><div class="chat-messages" id="chatMessages"></div><div class="chat-compose"><input id="chatInput" maxlength="400" placeholder="Escribe un mensaje..." enterkeyhint="send"><button id="sendChatBtn" aria-label="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7Z"/><path d="m11 13 9-9"/></svg></button></div><div class="small muted chat-rules">Sé respetuoso y no compartas información privada.</div></aside>
@@ -2026,18 +2072,19 @@ async function enterRoom(r){
  if(roomChannel)await supabase.removeChannel(roomChannel);
  room=r;$('roomPlayer').controls=false;$('roomName').textContent=r.name;$('roomCode').textContent=r.code;$('roomShell').classList.remove('hidden');$('chatMessages').innerHTML='';
  roomChannel=supabase.channel('room-'+r.code,{config:{broadcast:{self:false},presence:{key:session.user.id}}});
- roomChannel.on('broadcast',{event:'chat'},({payload})=>addChat(payload.name,payload.text,false));
+ roomChannel.on('broadcast',{event:'chat'},({payload})=>addChat(payload.name,payload.text,false,payload.card));
  roomChannel.on('broadcast',{event:'control'},({payload})=>{if(fromOwner(payload))applyControl(payload,false)});
  roomChannel.on('broadcast',{event:'request_state'},async({payload})=>{if(isRoomOwner())await sendRoomState()});
  roomChannel.on('broadcast',{event:'room_state'},({payload})=>{if(fromOwner(payload))applyControl(payload,false)});
  roomChannel.on('presence',{event:'sync'},()=>{
   say('syncStatus','Participantes conectados: '+Object.keys(roomChannel.presenceState()).length);
+  renderRoomPeople();
   if(isRoomOwner())sendRoomState();
  });
  roomChannel.subscribe(async status=>{
   if(status==='SUBSCRIBED'){
    try{
-    await roomChannel.track({name:session.user.email?.split('@')[0]||'Invitado'});
+    await roomChannel.track(myCard()||{name:'Invitado'});
     say('syncStatus','Sala conectada. Sincronizando película y reproducción…');
     if(!isRoomOwner())await roomChannel.send({type:'broadcast',event:'request_state',payload:{user_id:session.user.id}});
     else await sendRoomState();
@@ -2100,10 +2147,18 @@ function seek(delta){
  applyControl({action:v.paused?'pause':'play',time:v.currentTime,video_url:v.currentSrc||v.src,movie_id:$('roomMovie').value||null});
 }
 $('roomMovie').onchange=()=>{if(!isRoomOwner())return;let m=movies.find(x=>String(x.id)===String($('roomMovie').value));if(!m)return;let v=$('roomPlayer');v.pause();v.src=m.video_url;v.dataset.url=m.video_url;v.load();applyControl({action:'pause',time:0,video_url:m.video_url,movie_id:m.id});openRoomCinema()};
-function addChat(name,text,broadcast=true){let d=document.createElement('div');d.className='chat-msg'+(broadcast?' mine':'');let b=document.createElement('b');b.textContent=name;let t=document.createElement('span');t.textContent=text;d.append(b,t);$('chatMessages').append(d);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;if(broadcast&&roomChannel)roomChannel.send({type:'broadcast',event:'chat',payload:{name,text}})}
+function safeImg(u){u=String(u||'');return /^https:\/\/[^\s"'()<>\\]{1,600}$/.test(u)?u:''}
+function myCard(){if(!session)return null;const m=session.user.user_metadata||{};return cleanCard({id:session.user.id,name:m.display_name||m.username||session.user.email?.split('@')[0],username:m.username,bio:m.bio,avatar:m.avatar_url,cover:m.cover_url,pos:m.avatar_position,admin:!!isAdmin})}
+function cleanCard(c,fallbackName){c=c&&typeof c==='object'?c:{};return{id:String(c.id||'').slice(0,64),name:String(c.name||fallbackName||'Invitado').trim().slice(0,40)||'Invitado',username:String(c.username||'').replace(/[^a-zA-Z0-9_]/g,'').slice(0,24),bio:String(c.bio||'').slice(0,160),avatar:safeImg(c.avatar),cover:safeImg(c.cover),pos:/^\d{1,3}% \d{1,3}%$/.test(c.pos||'')?c.pos:'50% 50%',admin:c.admin===true}}
+function miniAvatar(card,cls='mini-av'){const a=document.createElement('span');a.className=cls;if(card.avatar){a.style.backgroundImage='url("'+card.avatar+'")';a.style.backgroundPosition=card.pos}else a.textContent=card.name.charAt(0).toUpperCase();return a}
+function openProfileCard(card){card=cleanCard(card);const p=$('profileCard'),cv=$('pcCover'),av=$('pcAvatar');cv.style.backgroundImage=card.cover?'url("'+card.cover+'")':'';cv.classList.toggle('empty',!card.cover);av.replaceChildren(miniAvatar(card,'pcard-av-img'));$('pcName').textContent=card.name;$('pcUser').textContent=card.username?'@'+card.username:'';const badge=$('pcBadge'),src=$('adminVerifiedV')?.src||'';badge.classList.toggle('hidden',!(card.admin&&src));if(src)badge.src=src;$('pcRole').classList.toggle('hidden',!card.admin);$('pcBio').textContent=card.bio||'Sin biografía todavía.';$('pcBio').classList.toggle('empty',!card.bio);p.classList.remove('hidden');requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('open')))}
+function closeProfileCard(){const p=$('profileCard');p.classList.remove('open');clearTimeout(p._t);p._t=setTimeout(()=>p.classList.add('hidden'),320)}
+$('pcClose').onclick=closeProfileCard;$('profileCard').addEventListener('click',e=>{if(e.target.id==='profileCard')closeProfileCard()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profileCard').classList.contains('hidden'))closeProfileCard()});
+function renderRoomPeople(){const box=$('roomPeople');if(!box)return;box.replaceChildren();if(!roomChannel)return;const st=roomChannel.presenceState();Object.keys(st).forEach(k=>{const card=cleanCard(st[k]?.[0],'Invitado');const b=document.createElement('button');b.type='button';b.className='room-person';b.title='Ver perfil de '+card.name;b.setAttribute('aria-label','Ver perfil de '+card.name);b.append(miniAvatar(card));const n=document.createElement('span');n.textContent=card.name;b.append(n);b.onclick=()=>openProfileCard(card);box.append(b)})}
+function addChat(name,text,broadcast=true,card){card=cleanCard(card||(broadcast?myCard():null),name);let d=document.createElement('div');d.className='chat-msg'+(broadcast?' mine':'');const who=document.createElement('button');who.type='button';who.className='chat-who';who.setAttribute('aria-label','Ver perfil de '+card.name);who.append(miniAvatar(card));let b=document.createElement('b');b.textContent=card.name;who.append(b);who.onclick=()=>openProfileCard(card);let t=document.createElement('span');t.textContent=text;d.append(who,t);$('chatMessages').append(d);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;if(broadcast&&roomChannel)roomChannel.send({type:'broadcast',event:'chat',payload:{name:card.name,text,card}})}
 $('sendChatBtn').onclick=sendChat;$('chatInput').onkeydown=e=>{if(e.key==='Enter')sendChat()};
 $('copyRoomCode').onclick=async()=>{const c=$('roomCode').textContent.trim(),b=$('copyRoomCode');if(!c)return;try{await navigator.clipboard.writeText(c)}catch{const t=document.createElement('textarea');t.value=c;document.body.append(t);t.select();try{document.execCommand('copy')}catch{}t.remove()}b.classList.add('copied');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('copied'),1400)};
-function sendChat(){let t=$('chatInput').value.trim();if(!t||!roomChannel)return;addChat(session?.user?.user_metadata?.display_name||session?.user?.email?.split('@')[0]||'Invitado',t);$('chatInput').value=''}
+function sendChat(){let t=$('chatInput').value.trim();if(!t||!roomChannel)return;const c=myCard();addChat(c?.name||'Invitado',t,true,c);$('chatInput').value=''}
 $('leaveRoomBtn').onclick=async()=>{if(roomChannel)await supabase.removeChannel(roomChannel);roomChannel=null;room=null;$('roomPlayer').pause();$('roomPlayer').removeAttribute('src');$('roomShell').classList.add('hidden')};
 // Reproducir el clip de entrada de APOLOPRIMER y retirarlo al terminar.
 const apoloSplash=document.getElementById('apoloSplash');
@@ -2271,6 +2326,18 @@ function toastMsg(text){let t=document.getElementById('apoloToast');if(!t){t=doc
 <script>/* Sin zoom (iOS ignora user-scalable=no) */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
-let __lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-__lastTap<300&&!e.target.closest('input,textarea,select'))e.preventDefault();__lastTap=n},{passive:false});
 </script>
+<div id="profileCard" class="pcard-back hidden" role="dialog" aria-modal="true" aria-labelledby="pcName">
+ <div class="pcard">
+  <button type="button" class="pcard-close" id="pcClose" aria-label="Cerrar perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="pcard-cover" id="pcCover"></div>
+  <div class="pcard-body">
+   <div class="pcard-av" id="pcAvatar"></div>
+   <div class="pcard-name"><b id="pcName"></b><img id="pcBadge" class="hidden" alt="Administrador verificado" title="Administrador verificado"></div>
+   <div class="pcard-user" id="pcUser"></div>
+   <span class="pcard-role hidden" id="pcRole">♛ ADMIN</span>
+   <p class="pcard-bio" id="pcBio"></p>
+  </div>
+ </div>
+</div>
 </body></html>
