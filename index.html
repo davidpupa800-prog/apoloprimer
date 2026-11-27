@@ -785,6 +785,30 @@ button:not(.secondary):hover::before{left:130%}
 #apoloToast{position:fixed;z-index:300;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);max-width:min(92vw,460px);padding:13px 20px;border-radius:16px;font-size:14px;font-weight:600;color:#fff;background:rgba(24,24,32,.92);border:1px solid var(--line-2);box-shadow:var(--shadow-lg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity .35s,transform .5s var(--ease)}
 #apoloToast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){#apoloToast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+/* Reproductor móvil vertical compacto */
+@media(max-width:760px) and (orientation:portrait){
+  .cinema-top{padding:calc(env(safe-area-inset-top) + 8px) 10px 20px;row-gap:6px}
+  .cinema-back,#backPlayer.cinema-back,.cinema-actions button,.cinema-actions #rateDown,.cinema-actions #rateUp,.cinema-actions #lockPlayer,.cinema-actions #closePlayer{width:34px;height:34px;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+  .cinema-actions{gap:6px}
+  .cinema-back svg,.cinema-actions svg{width:16px;height:16px}
+  .cinema-heading{gap:8px}
+  .cinema-titleline b{font-size:16px}.cinema-meta{font-size:11px}.cinema-hd{font-size:9px;padding:0 5px}
+  .cinema-center{gap:clamp(20px,7vw,40px)}
+  .cinema-center button{width:44px;height:44px;box-shadow:0 5px 16px rgba(0,0,0,.5)}.cinema-center button svg{width:22px;height:22px}
+  .cinema-center .big-play{width:64px;height:64px;border-width:1.5px;box-shadow:0 0 0 4px rgba(229,9,20,.12),0 0 26px -4px var(--brand-glow),inset 0 0 16px rgba(229,9,20,.22)}
+  .cinema-center .big-play svg{width:26px;height:26px}
+  .side-control{width:34px;height:130px;padding:8px 0;border-radius:18px}.side-control input{width:74px;height:4px;margin:30px 0}.side-control svg{width:15px;height:15px}
+  .side-brightness{left:6px}.side-volume{right:6px}
+  .cinema-bottom{padding:22px 10px max(10px,env(safe-area-inset-bottom))}
+  .cinema-progress{height:34px;padding:0 12px;gap:8px;font-size:11px;border-radius:18px}
+  .cinema-progress input{height:4px}
+  .cinema-progress input::-webkit-slider-thumb{width:16px;height:16px}
+  .cinema-progress input::-moz-range-thumb{width:16px;height:16px}
+  .cinema-toolbar{gap:6px;padding-top:8px}
+  .cinema-toolbar button{height:36px;padding:0;border-radius:18px;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+  .cinema-toolbar svg{width:17px;height:17px}
+  .cinema-message{font-size:11.5px;padding:7px 13px;bottom:calc(100% - 16px)}
+}
 </style>
 </head>
 <body><div id="introA" aria-hidden="true"><div class="ia-wrap"><div class="ia-glow"></div><div class="ia-ring"></div><div class="ia-ring r2"></div><svg viewBox="0 0 64 64"><defs><linearGradient id="iaA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="iaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient><linearGradient id="iaS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="iaC"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></clipPath></defs><g class="ia-fill"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#iaA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#iaB)"/></g><g clip-path="url(#iaC)"><rect class="ia-sheen" x="14" y="0" width="22" height="64" fill="url(#iaS)" transform="skewX(-18)"/></g><path class="ia-line" d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></svg></div><div class="ia-bar"></div></div><script>(function(){var el=document.getElementById('introA');if(!el)return;var done=function(){el.classList.add('gone')};el.addEventListener('animationend',function(e){if(e.target===el)done()});el.addEventListener('click',function(){el.style.animation='introOut .4s ease forwards'});setTimeout(done,4200)})()</script>
