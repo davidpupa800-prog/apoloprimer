@@ -809,14 +809,87 @@ button:not(.secondary):hover::before{left:130%}
   .cinema-toolbar svg{width:17px;height:17px}
   .cinema-message{font-size:11.5px;padding:7px 13px;bottom:calc(100% - 16px)}
 }
-/* Salas: diseño compacto y profesional */
-#salas .room-video>div:first-child h3{font-size:18px;font-weight:750;letter-spacing:-.01em}
-#salas #roomCode{display:inline-block;margin-left:4px;padding:2px 9px;border-radius:7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.12em;color:#fff;background:rgba(229,9,20,.14);border:1px solid rgba(255,80,90,.35)}
-#salas #syncStatus{display:flex;align-items:center;gap:7px;margin:10px 0 0}
-#salas #syncStatus::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.18)}
-#salas .room-video video{border:1px solid rgba(255,255,255,.08)}
+/* ---------- Salas v2: diseño cine con animaciones ---------- */
+@keyframes roomRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes roomSpin{to{--room-angle:360deg}}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(255,59,72,.65)}70%{box-shadow:0 0 0 7px rgba(255,59,72,0)}100%{box-shadow:0 0 0 0 rgba(255,59,72,0)}}
+@keyframes greenPulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.6)}70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes sheen{0%{transform:translateX(-120%) skewX(-20deg)}60%,100%{transform:translateX(320%) skewX(-20deg)}}
+@keyframes badgeGlow{0%,100%{box-shadow:0 6px 18px -6px rgba(229,9,20,.7),inset 0 1px 0 rgba(255,255,255,.25)}50%{box-shadow:0 8px 26px -4px rgba(255,40,55,.95),inset 0 1px 0 rgba(255,255,255,.25)}}
+@property --room-angle{syntax:"<angle>";initial-value:0deg;inherits:false}
+
+#salas .room-shell:not(.hidden) .room-video{animation:roomRise .6s var(--ease) both}
+#salas .room-shell:not(.hidden) .chat-panel{animation:roomRise .6s .12s var(--ease) both}
+#salas .room-video,#salas .chat-panel{position:relative;background:linear-gradient(180deg,rgba(32,32,42,.92),rgba(18,18,24,.96));border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
+#salas .room-video::before{content:"";position:absolute;inset:0 0 auto;height:120px;border-radius:inherit;background:radial-gradient(90% 100% at 0 0,rgba(229,9,20,.22),transparent 70%);pointer-events:none}
+
+/* Cabecera de sala */
+#salas .room-head{position:relative;display:flex;align-items:center;gap:12px}
+#salas .room-badge{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:linear-gradient(145deg,#ff3a46,#a3060f);animation:badgeGlow 3s ease-in-out infinite}
+#salas .room-badge svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#salas .room-id{flex:1;min-width:0}
+#salas .room-titleline{display:flex;align-items:center;gap:8px;min-width:0}
+#salas #roomName{margin:0;font-size:18px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#salas .live-pill{display:inline-flex;align-items:center;gap:5px;flex:none;padding:2px 7px 2px 6px;border-radius:999px;font-size:9.5px;font-weight:800;letter-spacing:.1em;color:#ff6b75;background:rgba(229,9,20,.14);border:1px solid rgba(255,70,80,.35)}
+#salas .live-pill i{width:6px;height:6px;border-radius:50%;background:#ff3b48;animation:livePulse 1.8s infinite}
+#salas .room-code-line{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--muted)}
+#salas #roomCode{padding:2px 8px;border-radius:7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:700;letter-spacing:.14em;color:#fff;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.22)}
+#salas .copy-code{display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:8px;color:#cfd0d8;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);box-shadow:none;transition:transform .25s var(--ease),background .25s,color .25s}
+#salas .copy-code svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#salas .copy-code:active{transform:scale(.88)}
+#salas .copy-code.copied{color:#2ecc71;background:rgba(46,204,113,.14);border-color:rgba(46,204,113,.4)}
+#salas .copy-code{position:relative;overflow:visible!important}#salas .copy-code::before{display:none!important}#salas .copy-code.copied::after{content:"¡Copiado!";position:absolute;top:50%;left:calc(100% + 6px);translate:0 -50%;white-space:nowrap;padding:4px 8px;border-radius:7px;font-size:11px;font-weight:700;color:#fff;background:#1f9d55;animation:roomRise .3s var(--ease) both;pointer-events:none}
+#salas #leaveRoomBtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:650;color:#ffb3b8;background:rgba(229,9,20,.1);border:1px solid rgba(255,80,90,.3);transition:background .25s,transform .25s var(--ease)}
+#salas #leaveRoomBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#salas #leaveRoomBtn:hover{background:rgba(229,9,20,.22)}
+#salas #leaveRoomBtn:active{transform:scale(.94)}
+
+/* Pantalla con borde animado */
+#salas .room-screen{position:relative;margin-top:14px;padding:1.5px;border-radius:16px;background:conic-gradient(from var(--room-angle),rgba(255,255,255,.06) 0deg,rgba(255,45,60,.9) 60deg,rgba(255,255,255,.06) 130deg,rgba(255,255,255,.06) 230deg,rgba(255,45,60,.55) 290deg,rgba(255,255,255,.06) 360deg);animation:roomSpin 5s linear infinite;box-shadow:0 14px 40px -18px rgba(229,9,20,.6)}
+#salas .room-screen video{margin:0!important;border:0!important;border-radius:14.5px!important;max-height:none;box-shadow:none!important}
+#salas .room-empty{position:absolute;inset:1.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14.5px;text-align:center;pointer-events:none;background:radial-gradient(70% 80% at 50% 40%,rgba(229,9,20,.16),transparent 70%),#06060a;overflow:hidden;transition:opacity .5s}
+#salas .room-empty::after{content:"";position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:sheen 3.6s ease-in-out infinite}
+#salas .room-empty-icon{display:grid;place-items:center;width:52px;height:52px;margin-bottom:6px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);animation:floatIcon 3s ease-in-out infinite}
+#salas .room-empty-icon svg{width:26px;height:26px;fill:none;stroke:#ff5a66;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#salas .room-empty b{font-size:15px;font-weight:700}
+#salas .room-empty span{font-size:12px;color:var(--muted)}
+#salas .room-screen:has(video[src]:not([src=""])) .room-empty{opacity:0}
+
+/* Estado y selector */
+#salas #syncStatus{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:12.5px}
+#salas #syncStatus::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#2ecc71;animation:greenPulse 2s infinite}
+#salas .room-pick{display:block;margin-top:14px}
+#salas .room-pick>span{display:block;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#salas #roomMovie{margin:0;height:46px;padding:0 14px;font-size:14.5px;font-weight:600;border-radius:13px;background-color:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:border-color .25s,box-shadow .25s}
+#salas #roomMovie:focus{border-color:var(--brand-hi);box-shadow:0 0 0 3px rgba(229,9,20,.2)}
+
+/* Chat */
+#salas .chat-head{display:flex;align-items:center;gap:9px;padding:13px 16px;font-size:15px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.07)}
+#salas .chat-head svg{width:18px;height:18px}
+#salas .chat-live{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:#7ee2a8}
+#salas .chat-live i{width:6px;height:6px;border-radius:50%;background:#2ecc71;animation:greenPulse 2s infinite}
+#salas .chat-messages{min-height:160px;max-height:300px;padding:14px;gap:8px;scroll-behavior:smooth}
+#salas .chat-messages:empty{justify-content:center;align-items:center}
+#salas .chat-messages:empty::before{content:"💬";font-size:28px;animation:floatIcon 3s ease-in-out infinite}
+#salas .chat-messages:empty::after{content:"Aún no hay mensajes. ¡Saluda a la sala!";font-size:12.5px;color:var(--muted)}
+#salas .chat-msg{font-size:13.5px;padding:8px 12px;box-shadow:0 4px 14px -6px rgba(0,0,0,.6)}
+#salas .chat-compose{align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.07)}
+#salas .chat-compose input{height:44px;padding:0 16px;font-size:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:border-color .25s,box-shadow .25s}
+#salas .chat-compose input:focus{border-color:var(--brand-hi);box-shadow:0 0 0 3px rgba(229,9,20,.18)}
+#salas #sendChatBtn{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border-radius:50%;background:linear-gradient(145deg,#ff3a46,#c10a16);box-shadow:0 6px 18px -6px rgba(229,9,20,.9);transition:transform .25s var(--ease),box-shadow .25s}
+#salas #sendChatBtn svg{width:19px;height:19px;margin-left:-2px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#salas #sendChatBtn:hover{box-shadow:0 8px 24px -4px rgba(255,40,55,1)}
+#salas #sendChatBtn:active{transform:scale(.88) rotate(-12deg)}
+#salas .chat-rules{padding:0 14px 12px;font-size:11px;text-align:center}
+
+/* Banner (fuera de sala) */
+#salas .room-banner{animation:roomRise .6s var(--ease) both}
+#salas .room-banner .uploadrow button{transition:transform .25s var(--ease),box-shadow .25s}
+#salas .room-banner .uploadrow button:active{transform:scale(.95)}
+
 @media(max-width:760px){
-  #salas{padding-left:12px;padding-right:12px;max-width:100vw;overflow-x:clip}
+  #salas{padding-left:0;padding-right:0;max-width:100vw;overflow-x:clip;margin-top:12px;margin-bottom:12px}
   #salas .room-banner{gap:12px;padding:16px;border-radius:18px}
   #salas .room-banner h2{font-size:20px;letter-spacing:-.01em}
   #salas .room-banner p{font-size:12.5px;margin-top:3px!important}
@@ -824,31 +897,14 @@ button:not(.secondary):hover::before{left:130%}
   #salas .room-banner .uploadrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
   #salas .room-banner .uploadrow button{height:40px;padding:0 10px;font-size:13.5px;font-weight:650;border-radius:12px;white-space:nowrap}
   #salas .room-shell{gap:12px;margin-top:12px}
-  #salas .room-video{padding:14px;border-radius:18px}
-  #salas .room-video>div:first-child{flex-wrap:nowrap!important}
-  #salas .room-video>div:first-child .small{font-size:12px;margin-top:3px}
-  #salas #leaveRoomBtn{height:32px;padding:0 14px;font-size:13px;font-weight:650;border-radius:10px}
-  #salas .room-video video{margin-top:12px;border-radius:12px}
-  #salas #syncStatus{font-size:12px;margin-top:10px}
-  #salas .room-video label{margin-top:12px;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
-  #salas #roomMovie{height:42px;margin-top:6px;padding:0 12px;font-size:14px;border-radius:12px;text-transform:none;letter-spacing:0}
-  #salas .chat-panel{min-height:0;border-radius:18px}
-  #salas .chat-head{padding:11px 14px;font-size:14.5px;gap:8px}
-  #salas .chat-head svg{width:17px;height:17px}
-  #salas .chat-messages{min-height:150px;max-height:260px;padding:12px;gap:7px}
-  #salas .chat-messages:empty::before{content:"Aún no hay mensajes. ¡Saluda a la sala!";margin:auto;font-size:12.5px;color:var(--dim,#777)}
-  #salas .chat-msg{font-size:13px;padding:7px 11px}
-  #salas .chat-compose{gap:6px;padding:10px}
-  #salas .chat-compose input{height:40px;padding:0 14px;font-size:14px}
-  #salas .chat-compose button{height:40px;padding:0 16px;font-size:13.5px;font-weight:650;border-radius:999px}
-  #salas .chat-panel>.small{padding:0 12px 10px!important;font-size:11px;text-align:center}
-  /* Dentro de una sala: sin banner y sin pie de página, todo termina en el chat */
+  #salas .room-video{padding:14px;border-radius:20px}
+  #salas .chat-panel{min-height:0;border-radius:20px}
   #salas:has(#roomShell:not(.hidden)) .room-banner{display:none}
   #salas:has(#roomShell:not(.hidden)) .room-shell{margin-top:0}
-  #salas{margin-top:12px;margin-bottom:12px}
   body:has(#salas.is-active) .site-footer{display:none}
   body:has(#salas.is-active) main{padding-bottom:0}
 }
+@media(prefers-reduced-motion:reduce){#salas .room-screen,#salas .room-badge,#salas .room-empty::after,#salas .room-empty-icon{animation:none}}
 </style>
 </head>
 <body><div id="introA" aria-hidden="true"><div class="ia-wrap"><div class="ia-glow"></div><div class="ia-ring"></div><div class="ia-ring r2"></div><svg viewBox="0 0 64 64"><defs><linearGradient id="iaA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="iaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient><linearGradient id="iaS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="iaC"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></clipPath></defs><g class="ia-fill"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#iaA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#iaB)"/></g><g clip-path="url(#iaC)"><rect class="ia-sheen" x="14" y="0" width="22" height="64" fill="url(#iaS)" transform="skewX(-18)"/></g><path class="ia-line" d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></svg></div><div class="ia-bar"></div></div><script>(function(){var el=document.getElementById('introA');if(!el)return;var done=function(){el.classList.add('gone')};el.addEventListener('animationend',function(e){if(e.target===el)done()});el.addEventListener('click',function(){el.style.animation='introOut .4s ease forwards'});setTimeout(done,4200)})()</script>
@@ -903,12 +959,21 @@ button:not(.secondary):hover::before{left:130%}
 </section>
 <section class="section app-screen" data-screen="rooms" id="salas"><div class="room-banner"><div><h2 style="margin:0">Salas privadas</h2><p class="muted" style="margin:5px 0 0">Crea una sala y comparte su código de invitación.</p></div><div class="uploadrow"><button id="createRoomBtn">＋ Crear sala</button><button class="secondary" id="joinRoomBtn">Unirme con código</button></div></div>
  <div class="room-shell hidden" id="roomShell">
-  <div class="room-video"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h3 id="roomName" style="margin:0">Sala</h3><div class="muted small">Código: <b id="roomCode"></b></div></div><button class="secondary" id="leaveRoomBtn">Salir</button></div>
-   <video id="roomPlayer" playsinline preload="auto" title="Toca para abrir el reproductor de cine" aria-label="Abrir reproductor de cine"></video>
+  <div class="room-video">
+   <div class="room-head">
+    <div class="room-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 17v4M10 9l4 2-4 2Z"/></svg></div>
+    <div class="room-id"><div class="room-titleline"><h3 id="roomName">Sala</h3><span class="live-pill"><i></i>EN VIVO</span></div>
+     <div class="room-code-line">Código <b id="roomCode"></b><button type="button" class="copy-code" id="copyRoomCode" aria-label="Copiar código de la sala"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></div>
+    <button class="secondary" id="leaveRoomBtn" aria-label="Salir de la sala"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><span>Salir</span></button>
+   </div>
+   <div class="room-screen">
+    <video id="roomPlayer" playsinline preload="auto" title="Toca para abrir el reproductor de cine" aria-label="Abrir reproductor de cine"></video>
+    <div class="room-empty" aria-hidden="true"><div class="room-empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div><b>Elige una película</b><span>Todos en la sala la verán sincronizada</span></div>
+   </div>
    <p class="muted small" id="syncStatus">La sala se sincroniza en tiempo real.</p>
-   <label>Película de la sala<select id="roomMovie"><option value="">Selecciona una película</option></select></label>
+   <label class="room-pick"><span>Película de la sala</span><select id="roomMovie"><option value="">Selecciona una película</option></select></label>
   </div>
-  <aside class="chat-panel"><div class="chat-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20.500l1.500-4.800A8 8 0 1 1 21 12Z"/></svg>Chat en vivo</div><div class="chat-messages" id="chatMessages"></div><div class="chat-compose"><input id="chatInput" maxlength="400" placeholder="Escribe un mensaje..."><button id="sendChatBtn">Enviar</button></div><div class="small muted" style="padding:0 12px 12px">Sé respetuoso y no compartas información privada.</div></aside>
+  <aside class="chat-panel"><div class="chat-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20.500l1.500-4.800A8 8 0 1 1 21 12Z"/></svg><span>Chat en vivo</span><em class="chat-live"><i></i>En directo</em></div><div class="chat-messages" id="chatMessages"></div><div class="chat-compose"><input id="chatInput" maxlength="400" placeholder="Escribe un mensaje..." enterkeyhint="send"><button id="sendChatBtn" aria-label="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7Z"/><path d="m11 13 9-9"/></svg></button></div><div class="small muted chat-rules">Sé respetuoso y no compartas información privada.</div></aside>
  </div>
 </section>
 </main>
@@ -2034,6 +2099,7 @@ function seek(delta){
 $('roomMovie').onchange=()=>{if(!isRoomOwner())return;let m=movies.find(x=>String(x.id)===String($('roomMovie').value));if(!m)return;let v=$('roomPlayer');v.pause();v.src=m.video_url;v.dataset.url=m.video_url;v.load();applyControl({action:'pause',time:0,video_url:m.video_url,movie_id:m.id});openRoomCinema()};
 function addChat(name,text,broadcast=true){let d=document.createElement('div');d.className='chat-msg'+(broadcast?' mine':'');let b=document.createElement('b');b.textContent=name;let t=document.createElement('span');t.textContent=text;d.append(b,t);$('chatMessages').append(d);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;if(broadcast&&roomChannel)roomChannel.send({type:'broadcast',event:'chat',payload:{name,text}})}
 $('sendChatBtn').onclick=sendChat;$('chatInput').onkeydown=e=>{if(e.key==='Enter')sendChat()};
+$('copyRoomCode').onclick=async()=>{const c=$('roomCode').textContent.trim(),b=$('copyRoomCode');if(!c)return;try{await navigator.clipboard.writeText(c)}catch{const t=document.createElement('textarea');t.value=c;document.body.append(t);t.select();try{document.execCommand('copy')}catch{}t.remove()}b.classList.add('copied');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('copied'),1400)};
 function sendChat(){let t=$('chatInput').value.trim();if(!t||!roomChannel)return;addChat(session?.user?.user_metadata?.display_name||session?.user?.email?.split('@')[0]||'Invitado',t);$('chatInput').value=''}
 $('leaveRoomBtn').onclick=async()=>{if(roomChannel)await supabase.removeChannel(roomChannel);roomChannel=null;room=null;$('roomPlayer').pause();$('roomPlayer').removeAttribute('src');$('roomShell').classList.add('hidden')};
 // Reproducir el clip de entrada de APOLOPRIMER y retirarlo al terminar.
