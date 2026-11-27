@@ -809,6 +809,40 @@ button:not(.secondary):hover::before{left:130%}
   .cinema-toolbar svg{width:17px;height:17px}
   .cinema-message{font-size:11.5px;padding:7px 13px;bottom:calc(100% - 16px)}
 }
+/* Salas: diseño compacto y profesional */
+#salas .room-video>div:first-child h3{font-size:18px;font-weight:750;letter-spacing:-.01em}
+#salas #roomCode{display:inline-block;margin-left:4px;padding:2px 9px;border-radius:7px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.12em;color:#fff;background:rgba(229,9,20,.14);border:1px solid rgba(255,80,90,.35)}
+#salas #syncStatus{display:flex;align-items:center;gap:7px;margin:10px 0 0}
+#salas #syncStatus::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.18)}
+#salas .room-video video{border:1px solid rgba(255,255,255,.08)}
+@media(max-width:760px){
+  #salas{padding-left:12px;padding-right:12px;max-width:100vw;overflow-x:clip}
+  #salas .room-banner{gap:12px;padding:16px;border-radius:18px}
+  #salas .room-banner h2{font-size:20px;letter-spacing:-.01em}
+  #salas .room-banner p{font-size:12.5px;margin-top:3px!important}
+  #salas .room-banner>div:first-child{flex:1 1 100%}
+  #salas .room-banner .uploadrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  #salas .room-banner .uploadrow button{height:40px;padding:0 10px;font-size:13.5px;font-weight:650;border-radius:12px;white-space:nowrap}
+  #salas .room-shell{gap:12px;margin-top:12px}
+  #salas .room-video{padding:14px;border-radius:18px}
+  #salas .room-video>div:first-child{flex-wrap:nowrap!important}
+  #salas .room-video>div:first-child .small{font-size:12px;margin-top:3px}
+  #salas #leaveRoomBtn{height:32px;padding:0 14px;font-size:13px;font-weight:650;border-radius:10px}
+  #salas .room-video video{margin-top:12px;border-radius:12px}
+  #salas #syncStatus{font-size:12px;margin-top:10px}
+  #salas .room-video label{margin-top:12px;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
+  #salas #roomMovie{height:42px;margin-top:6px;padding:0 12px;font-size:14px;border-radius:12px;text-transform:none;letter-spacing:0}
+  #salas .chat-panel{min-height:0;border-radius:18px}
+  #salas .chat-head{padding:11px 14px;font-size:14.5px;gap:8px}
+  #salas .chat-head svg{width:17px;height:17px}
+  #salas .chat-messages{min-height:150px;max-height:260px;padding:12px;gap:7px}
+  #salas .chat-messages:empty::before{content:"Aún no hay mensajes. ¡Saluda a la sala!";margin:auto;font-size:12.5px;color:var(--dim,#777)}
+  #salas .chat-msg{font-size:13px;padding:7px 11px}
+  #salas .chat-compose{gap:6px;padding:10px}
+  #salas .chat-compose input{height:40px;padding:0 14px;font-size:14px}
+  #salas .chat-compose button{height:40px;padding:0 16px;font-size:13.5px;font-weight:650;border-radius:999px}
+  #salas .chat-panel>.small{padding:0 12px 10px!important;font-size:11px;text-align:center}
+}
 </style>
 </head>
 <body><div id="introA" aria-hidden="true"><div class="ia-wrap"><div class="ia-glow"></div><div class="ia-ring"></div><div class="ia-ring r2"></div><svg viewBox="0 0 64 64"><defs><linearGradient id="iaA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="iaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient><linearGradient id="iaS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="iaC"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></clipPath></defs><g class="ia-fill"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#iaA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#iaB)"/></g><g clip-path="url(#iaC)"><rect class="ia-sheen" x="14" y="0" width="22" height="64" fill="url(#iaS)" transform="skewX(-18)"/></g><path class="ia-line" d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></svg></div><div class="ia-bar"></div></div><script>(function(){var el=document.getElementById('introA');if(!el)return;var done=function(){el.classList.add('gone')};el.addEventListener('animationend',function(e){if(e.target===el)done()});el.addEventListener('click',function(){el.style.animation='introOut .4s ease forwards'});setTimeout(done,4200)})()</script>
