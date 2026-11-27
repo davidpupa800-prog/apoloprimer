@@ -842,6 +842,12 @@ button:not(.secondary):hover::before{left:130%}
   #salas .chat-compose input{height:40px;padding:0 14px;font-size:14px}
   #salas .chat-compose button{height:40px;padding:0 16px;font-size:13.5px;font-weight:650;border-radius:999px}
   #salas .chat-panel>.small{padding:0 12px 10px!important;font-size:11px;text-align:center}
+  /* Dentro de una sala: sin banner y sin pie de página, todo termina en el chat */
+  #salas:has(#roomShell:not(.hidden)) .room-banner{display:none}
+  #salas:has(#roomShell:not(.hidden)) .room-shell{margin-top:0}
+  #salas{margin-top:12px;margin-bottom:12px}
+  body:has(#salas.is-active) .site-footer{display:none}
+  body:has(#salas.is-active) main{padding-bottom:0}
 }
 </style>
 </head>
