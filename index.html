@@ -980,13 +980,6 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
  <div class="movie-rail" id="apoloSeriesRail"><div class="muted small">Cargando series…</div></div>
 </section>
 <section class="section stream-section app-screen" id="genreRails" data-screen="home"></section>
-<section class="section stream-section app-screen" id="catalogoLegal" data-screen="home">
- <div class="section-heading"><h2>Películas gratis para ver aquí</h2><span class="muted small">Fuentes con licencias abiertas</span></div>
- <p class="muted small">Películas alojadas en Internet Archive. Se reproducen desde su reproductor oficial; la disponibilidad y los derechos dependen de cada ficha.</p>
- <div style="display:flex;gap:9px;flex-wrap:wrap;margin:12px 0"><input id="legalMovieSearch" type="search" placeholder="Buscar películas gratuitas…" style="flex:1;min-width:180px;margin:0"><button id="legalMovieSearchBtn" type="button">Buscar</button><button id="legalMovieMoreBtn" class="secondary" type="button">Más películas</button></div>
- <p class="muted small" id="legalMovieStatus" aria-live="polite">Cargando películas con licencia abierta…</p>
- <div class="movie-rail" id="legalMovieResults"><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div></div>
-</section>
 <div id="legalMoviePlayer" class="hidden" style="position:fixed;inset:0;z-index:100;background:#000f;display:flex;align-items:center;justify-content:center;padding:12px">
  <div style="width:min(1100px,100%);background:#111;border:1px solid #444;border-radius:12px;overflow:hidden">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px"><b id="legalMoviePlayerTitle">Reproduciendo</b><button id="legalMoviePlayerClose" class="secondary" type="button">Cerrar ✕</button></div>
@@ -1000,7 +993,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 <section class="section stream-section app-screen" id="descargas" data-screen="downloads"><div class="section-heading"><h2>Mis descargas</h2><span class="muted small">Archivos solicitados desde tu biblioteca</span></div><p class="muted small">Las descargas se guardan en el dispositivo mediante el navegador. El progreso y la opción de reanudar dependen del gestor de descargas del dispositivo.</p><div id="downloadLibrary" class="download-library"><div class="download-empty"><b>Todavía no has descargado contenido</b><p class="muted small">Abre una película de tu catálogo y pulsa Descargar.</p></div></div></section>
 <section class="panel hidden app-screen" data-screen="home" id="adminPanel">
  <h2>Panel de administración</h2><p class="muted small">Solo las cuentas autorizadas como administradoras pueden subir contenido.</p>
- <div class="legal-import"><div><b>Catálogo legal gratuito</b><p class="muted small">Añade películas clásicas de dominio público, cortos de Blender (Creative Commons) y series como Superman (1941), Caminandes, Los tres chiflados y Popeye. Se reproducen desde Internet Archive: no ocupan espacio en tu R2.</p></div><button type="button" id="importLegalBtn">Importar catálogo legal</button><p class="muted small" id="importLegalStatus" aria-live="polite"></p></div>
+ 
  <div class="formgrid">
   <label>Título
    <input id="movieTitle" placeholder="Escribe el nombre de la película o serie">
@@ -3183,25 +3176,6 @@ function closeSeries(){
 $('seriesClose').onclick=closeSeries;
 $('seriesSheet').addEventListener('click',e=>{if(e.target.id==='seriesSheet')closeSeries()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&seriesOpen)closeSeries()});
-$('importLegalBtn')?.addEventListener('click',async()=>{
- if(!session||!isAdmin){say('importLegalStatus','Solo un administrador puede importar el catálogo.');return}
- const b=$('importLegalBtn');b.disabled=true;say('importLegalStatus','Cargando la lista de títulos…');
- try{
-  const r=await fetch('/catalogo/catalogo.json',{cache:'no-store'});
-  if(!r.ok)throw new Error('No se encontró la lista (HTTP '+r.status+').');
-  const list=await r.json(),have=new Set(movies.map(m=>m.video_url));
-  const rows=list.filter(x=>!have.has(x.video_url)).map(x=>({...x,owner_id:session.user.id}));
-  if(!rows.length){say('importLegalStatus','✓ El catálogo legal ya está importado.');return}
-  for(let i=0;i<rows.length;i+=15){
-   const {error}=await supabase.from('movies').insert(rows.slice(i,i+15));
-   if(error)throw new Error(error.message);
-   say('importLegalStatus','Importando… '+Math.min(i+15,rows.length)+' de '+rows.length);
-  }
-  say('importLegalStatus','✓ '+rows.length+' títulos añadidos al catálogo.');
-  await loadMovies();
- }catch(e){say('importLegalStatus','No se pudo importar: '+(e.message||e))}
- finally{b.disabled=false}
-});
 function sendChat(){
  const t=$('chatInput').value.trim();
  if(!t||!roomChannel)return;
@@ -3329,15 +3303,6 @@ async function loadLegalMovies(reset=false){
   console.error('Catálogo legal:',error);
  }finally{btn.disabled=false}
 }
-$('legalMovieSearchBtn').addEventListener('click',()=>{legalMovieQuery=$('legalMovieSearch').value.trim();loadLegalMovies(true)});
-$('legalMovieSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){legalMovieQuery=e.currentTarget.value.trim();loadLegalMovies(true)}});
-$('legalMovieMoreBtn').addEventListener('click',()=>loadLegalMovies(false));
-(function(){
- const sec=$('catalogoLegal');
- if(!sec||!('IntersectionObserver' in window)){loadLegalMovies(true);return}
- const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){io.disconnect();loadLegalMovies(true)}},{rootMargin:'300px'});
- io.observe(sec);
-})();
 init();
 
 /* Capa profesional: animaciones e interacción */
