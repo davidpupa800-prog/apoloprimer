@@ -23,7 +23,7 @@ h1{font-size:clamp(32px,6vw,54px);margin:10px 0}.synopsis{max-width:760px;color:
 .player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}
 .player-head h2{font-size:19px;margin:0}.server{color:var(--muted);font-size:12px}
 .screen{aspect-ratio:16/9;width:100%;position:relative;background:#171717;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-iframe{width:100%;height:100%;border:0;display:block;background:#171717}
+iframe,video{width:100%;height:100%;border:0;display:block;background:#000}video{object-fit:contain}
 .message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;color:#ddd;line-height:1.65;background:linear-gradient(135deg,#191919,#101010)}
 .message[hidden]{display:none}.message strong{font-size:17px}.message p{color:#aaa;max-width:560px}
 .links{background:var(--panel);padding:15px;border-radius:10px;margin-top:12px}
@@ -52,7 +52,7 @@ footer{text-align:center;padding:24px;color:#777;border-top:1px solid var(--line
 <section>
  <div class="player-head"><h2 id="episodeTitle">Selecciona un episodio</h2><span class="server" id="server"></span></div>
  <div class="screen">
-  <iframe id="frame" title="Reproductor de episodio" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+  <video id="video" controls playsinline preload="metadata" hidden></video><iframe id="frame" title="Reproductor autorizado" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
   <div class="message" id="message"><div><strong id="messageTitle">Listo para reproducir</strong><p id="messageText">Selecciona un episodio de la lista.</p></div></div>
  </div>
  <div class="links">
@@ -71,7 +71,7 @@ const params=new URLSearchParams(location.search);
 const slug=params.get("s");
 const storageKey="apolo_series_last_"+(slug||"");
 function safeUrl(value){try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)}catch{return false}}
-function setMessage(title,text){$("messageTitle").textContent=title;$("messageText").textContent=text;$("message").hidden=false;$("frame").hidden=true;$("frame").removeAttribute("src")}
+function setMessage(title,text){$("messageTitle").textContent=title;$("messageText").textContent=text;$("message").hidden=false;$("frame").hidden=true;$("frame").removeAttribute("src");$("video").pause();$("video").removeAttribute("src");$("video").load();$("video").hidden=true}
 function getEpisode(season,n){const s=series?.temporadas.find(x=>Number(x.n)===Number(season));return s?.episodios.find(x=>Number(x.n)===Number(n))||null}
 function render(){
  $("title").textContent=series.titulo;$("synopsis").textContent=series.sinopsis;$("audio").textContent=series.audio;
@@ -99,13 +99,21 @@ function play(season,n){
  document.querySelectorAll(".ep").forEach(b=>b.classList.remove("active"));
  const seasonIndex=series.temporadas.findIndex(s=>Number(s.n)===Number(season));
  const btn=document.querySelectorAll(".season")[seasonIndex]?.querySelectorAll(".ep")[Number(n)-1];btn?.classList.add("active");
- $("resume").classList.remove("show");$("episodeTitle").textContent="T"+season+" · "+ep.titulo;$("server").textContent=ep.servidor||"";
- $("episodeUrl").value=ep.url||"";
- if(!ep.url){setMessage("Enlace no configurado","Este episodio está incluido en el catálogo, pero todavía no tiene una URL de reproducción. Puedes abrir los servicios oficiales desde los botones legales.");return}
- if(!safeUrl(ep.url)){setMessage("Enlace no válido","La dirección del episodio no es una URL HTTP o HTTPS válida.");return}
- setMessage("Conectando con el servidor","El reproductor está cargando el episodio. Si el proveedor bloquea la inserción, utiliza Abrir.");
- const frame=$("frame");frame.onload=()=>{if(current?.url===ep.url){$("message").hidden=true;frame.hidden=false}};
- frame.src=ep.url;
+ $("resume").classList.remove("show");$("episodeTitle").textContent="T"+season+" · "+ep.titulo;$("server").textContent="";
+ const mediaUrl=ep.videoUrl||"";
+ const embedUrl=ep.embedUrl||"";
+ $("episodeUrl").value=mediaUrl||embedUrl||"";
+ if(mediaUrl&&safeUrl(mediaUrl)){
+   const video=$("video");$("frame").hidden=true;$("frame").removeAttribute("src");$("message").hidden=true;video.src=mediaUrl;video.hidden=false;
+   video.play().catch(()=>{});
+   return;
+ }
+ if(embedUrl&&safeUrl(embedUrl)){
+   setMessage("Conectando con el reproductor","Cargando el reproductor autorizado dentro de APOLOPRIMER.");
+   const frame=$("frame");frame.onload=()=>{if(current?.embedUrl===embedUrl){$("message").hidden=true;frame.hidden=false}};
+   frame.src=embedUrl;return;
+ }
+ setMessage("Episodio añadido · vídeo pendiente","El capítulo ya está en el catálogo, pero todavía no hay un archivo de vídeo autorizado conectado. Cuando subas el MP4/WebM o añadas un enlace de inserción autorizado, se reproducirá aquí mismo, sin salir de APOLOPRIMER.");
 }
 $("resumeBtn").addEventListener("click",()=>{if(last)play(last.season,last.episode)});
 $("copyBtn").addEventListener("click",async()=>{
@@ -115,7 +123,7 @@ $("copyBtn").addEventListener("click",async()=>{
  setTimeout(()=>$("copyBtn").textContent="Copiar",1800);
 });
 $("openBtn").addEventListener("click",()=>{
- const url=$("episodeUrl").value;if(!safeUrl(url)){setMessage("Sin enlace disponible","Este episodio no tiene una URL configurada.");return}
+ const url=$("episodeUrl").value;if(!safeUrl(url)){setMessage("Sin enlace disponible","Este episodio todavía no tiene un archivo o reproductor autorizado configurado.");return}
  const w=window.open(url,"_blank","noopener,noreferrer");if(!w)setMessage("Ventana bloqueada","El navegador bloqueó la ventana emergente. Permite ventanas emergentes para abrir el episodio.");
 });
 async function init(){
