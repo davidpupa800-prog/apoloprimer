@@ -798,7 +798,27 @@ button:not(.secondary):hover::before{left:130%}
 
 #salas #syncStatus{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:12.5px}
 #salas #syncStatus::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#2ecc71;animation:greenPulse 2s infinite}
-#salas .room-pick{display:block;margin-top:14px}
+#salas .room-change{display:inline-flex;align-items:center;gap:8px;margin-top:12px;height:40px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:14px;cursor:pointer;transition:background .2s,transform .15s}
+#salas .room-change:active{transform:scale(.97)}
+#salas .room-change.hidden{display:none}
+#salas .room-change svg{width:18px;height:18px;fill:none;stroke:#ff5a66;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rpick-back{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rpick-back.hidden{display:none}
+.rpick{display:flex;flex-direction:column;width:min(720px,100%);max-height:82vh;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:#111116;border:1px solid rgba(255,255,255,.08);border-radius:20px 20px 0 0;animation:rpickUp .32s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:760px){.rpick-back{align-items:center}.rpick{border-radius:20px}}
+@keyframes rpickUp{from{transform:translateY(40px);opacity:0}}
+.rpick-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rpick-head b{font-size:17px}
+.rpick-head button{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:15px;cursor:pointer}
+#rpickSearch{height:42px;margin:0 0 12px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:16px}
+.rpick-grid{display:grid;flex:1;min-height:0;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px 10px;overflow-y:auto;padding-bottom:4px}
+.rpick-item{display:flex;flex-direction:column;gap:6px;height:auto;min-height:0;overflow:visible;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer}
+.rpick-item i{display:block;aspect-ratio:2/3;border-radius:10px;background:#1c1c22 center/cover no-repeat;box-shadow:0 6px 18px -8px rgba(0,0,0,.8);transition:transform .2s}
+#roomPicker .rpick-item{border-radius:0!important;box-shadow:none!important;background:none!important;min-width:0;clip-path:none;transform:none}
+#roomPicker .rpick-item::before,#roomPicker .rpick-item::after{display:none!important}
+.rpick-item:active i{transform:scale(.95)}
+.rpick-item span{display:-webkit-box;overflow:hidden;font-size:12px;font-weight:600;line-height:1.25;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rpick-empty{grid-column:1/-1;padding:24px 0;text-align:center;color:var(--muted);font-size:14px}
 #salas .room-pick>span{display:block;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 #salas #roomMovie{margin:0;height:46px;padding:0 14px;font-size:14.5px;font-weight:600;border-radius:13px;background-color:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:border-color .25s,box-shadow .25s}
 #salas #roomMovie:focus{border-color:var(--brand-hi);box-shadow:0 0 0 3px rgba(229,9,20,.2)}
@@ -1011,11 +1031,12 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
    </div>
    <div class="room-screen">
     <video id="roomPlayer" playsinline preload="auto" title="Toca para abrir el reproductor de cine" aria-label="Abrir reproductor de cine"></video>
-    <div class="room-empty" aria-hidden="true"><div class="room-empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div><b>Elige una película</b><span>Todos en la sala la verán sincronizada</span></div>
+    <div class="room-empty" aria-hidden="true"><div class="room-empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div><b id="roomEmptyTitle">Elige una película</b><span id="roomEmptyText">Todos en la sala la verán sincronizada</span></div>
    </div>
    <p class="muted small" id="syncStatus">La sala se sincroniza en tiempo real.</p>
    <div class="room-people" id="roomPeople"></div>
-   <label class="room-pick"><span>Película de la sala</span><select id="roomMovie"><option value="">Selecciona una película</option></select></label>
+   <select id="roomMovie" hidden aria-hidden="true" tabindex="-1"><option value="">Selecciona una película</option></select>
+   <button type="button" class="room-change hidden" id="roomChangeMovie"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 12h18"/></svg><span>Cambiar película</span></button>
   </div>
   <aside class="chat-panel"><div class="chat-head"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20.500l1.500-4.800A8 8 0 1 1 21 12Z"/></svg><span>Chat en vivo</span><em class="chat-live"><i></i>En directo</em></div><div class="chat-messages" id="chatMessages"></div><div class="chat-compose"><input id="chatInput" maxlength="400" placeholder="Escribe un mensaje..." enterkeyhint="send"><button id="sendChatBtn" aria-label="Enviar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6 16-3-7Z"/><path d="m11 13 9-9"/></svg></button></div><div class="small muted chat-rules">Sé respetuoso y no compartas información privada.</div></aside>
  </div>
@@ -1082,6 +1103,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
  </div>
  <div id="playerMessage" class="cinema-message" aria-live="polite"></div>
  </div></div>
+<div id="roomPicker" class="rpick-back hidden" role="dialog" aria-modal="true" aria-labelledby="rpickTitle"><div class="rpick"><div class="rpick-head"><b id="rpickTitle">Elige la película para la sala</b><button type="button" id="rpickClose" aria-label="Cerrar">✕</button></div><input id="rpickSearch" type="search" placeholder="Buscar película…" autocomplete="off"><div class="rpick-grid" id="rpickGrid"></div></div></div>
 <div id="seriesSheet" class="series-back hidden" role="dialog" aria-modal="true" aria-labelledby="seriesTitle">
  <div class="series-card">
   <button type="button" class="series-close" id="seriesClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -1939,7 +1961,7 @@ playerRoot.addEventListener('click',e=>{
 });
 $('togglePlayback').onclick=()=>{
  if(roomCinemaActive){
-  if(!canControl()){playerSay('Solo quien creó la sala controla la reproducción.');return}
+  if(!canControl()){if(solo.paused&&roomShouldPlay){solo.play().catch(()=>{});return}playerSay('Solo quien creó la sala controla la reproducción.');return}
   control(solo.paused?'play':'pause');
  } else if(solo.paused)solo.play().catch(()=>playerSay('No se pudo iniciar la reproducción.'));
  else solo.pause();
@@ -2193,7 +2215,7 @@ function openRoomCinema(){
  if(solo.readyState>=1)start();else solo.addEventListener('loadedmetadata',start,{once:true});
  syncPlayerUI();showPlayerControls();
 }
-$('roomPlayer').onclick=openRoomCinema;
+$('roomPlayer').onclick=()=>{const p=$('roomPlayer');if(!(p.currentSrc||p.src)){if(isRoomOwner())openRoomPicker();else say('syncStatus','Espera a que el anfitrión elija la película.');return}openRoomCinema()};
 $('closePlayer').onclick=closeCinema;
 $('backPlayer').onclick=closeCinema;
 $('optimizeMoviesBtn').onclick=async()=>{
@@ -2626,6 +2648,7 @@ function refreshRoomMovies(){
  movies.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=isEpisode(m)?(m.series_title+' · T'+(m.season_number||1)+' E'+(m.episode_number||'?')+' · '+m.title):m.title;s.append(o)});
  if(keep)s.value=keep;
  s.disabled=!!room&&!isRoomOwner();
+ updateRoomPickUI();
 }
 let roomMode='create';
 const ROOM_CODE_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -2706,14 +2729,15 @@ async function enterRoom(r){
  $('chatMessages').innerHTML='';
  $('roomPeople').replaceChildren();
  $('roomCount').textContent='';
+ guestAutoUrl='';roomShouldPlay=false;
  refreshRoomMovies();
  loadChatHistory();
  if(ROOM_PRIVATE_CHANNELS){try{supabase.realtime.setAuth(await freshToken())}catch{}}
  roomChannel=supabase.channel('room-'+r.code,{config:{private:ROOM_PRIVATE_CHANNELS,broadcast:{self:false},presence:{key:session.user.id}}});
  roomChannel.on('broadcast',{event:'chat'},({payload})=>addChat(payload.name,payload.text,false,payload.card));
- roomChannel.on('broadcast',{event:'control'},({payload})=>{if(fromOwner(payload)&&senderPresent(payload.sender))applyControl(payload,false)});
+ roomChannel.on('broadcast',{event:'control'},({payload})=>{if(fromOwner(payload)&&senderPresent(payload.sender)){guestFollow(payload);applyControl(payload,false)}});
  roomChannel.on('broadcast',{event:'request_state'},async()=>{if(isRoomOwner())await sendRoomState()});
- roomChannel.on('broadcast',{event:'room_state'},({payload})=>{if(fromOwner(payload)&&senderPresent(payload.sender))applyControl(payload,false)});
+ roomChannel.on('broadcast',{event:'room_state'},({payload})=>{if(fromOwner(payload)&&senderPresent(payload.sender)){guestFollow(payload);applyControl(payload,false)}});
  roomChannel.on('presence',{event:'sync'},()=>{
   const n=Object.keys(roomChannel.presenceState()).length;
   $('roomCount').textContent=n===1?'1 conectado':n+' conectados';
@@ -2774,6 +2798,7 @@ function applyControl(p,broadcast=true){
  const movie=p.movie_id?movies.find(x=>String(x.id)===String(p.movie_id)):null;
  const url=movie?.video_url||p.video_url||preview.dataset.url||preview.currentSrc||preview.src;
  if(movie&&$('roomMovie').value!==String(movie.id))$('roomMovie').value=String(movie.id);
+ if(!broadcast)roomShouldPlay=p.action==='play';
  const targets=roomCinemaActive?[solo]:[preview];
  const elapsed=p.action==='play'&&Number.isFinite(p.sentAt)?Math.min(3,Math.max(0,(Date.now()-p.sentAt)/1000)):0;
  targets.forEach(v=>{
@@ -2783,7 +2808,7 @@ function applyControl(p,broadcast=true){
     const targetTime=Math.max(0,p.time+elapsed);
     try{if(Math.abs((v.currentTime||0)-targetTime)>0.65)v.currentTime=targetTime}catch{}
    }
-   if(p.action==='play')v.play().catch(()=>{say('syncStatus','La película está lista. Toca el reproductor y pulsa reproducir para permitir el audio.')});
+   if(p.action==='play')v.play().catch(()=>{say('syncStatus','La película está lista. Toca el reproductor y pulsa reproducir para permitir el audio.');if(roomCinemaActive){syncPlayerUI();showPlayerControls();playerSay('Toca ▶ para ver la película con sonido.')}});
    else if(p.action==='pause')v.pause();
   };
   if(v.readyState>=1)syncPlayback();
@@ -2808,15 +2833,63 @@ function seek(delta){
  v.currentTime=Math.max(0,Math.min(v.duration||Infinity,(v.currentTime||0)+delta));
  applyControl({action:v.paused?'pause':'play',time:v.currentTime,video_url:v.currentSrc||v.src,movie_id:$('roomMovie').value||null});
 }
-$('roomMovie').onchange=()=>{
- if(!isRoomOwner())return;
- const m=movies.find(x=>String(x.id)===String($('roomMovie').value));
- if(!m)return;
+let roomShouldPlay=false,guestAutoUrl='';
+function roomMovieLabel(m){return isEpisode(m)?(m.series_title+' · T'+(m.season_number||1)+' E'+(m.episode_number||'?')):(m.title||'Sin título')}
+function updateRoomPickUI(){
+ if(!$('roomEmptyTitle'))return;
+ const owner=isRoomOwner(),has=!!$('roomPlayer').dataset.url;
+ $('roomChangeMovie').classList.toggle('hidden',!owner||!has);
+ $('roomEmptyTitle').textContent=owner?'Elige una película':'Esperando al anfitrión';
+ $('roomEmptyText').textContent=owner?'Toca aquí y todos la verán contigo':'La película empezará sola cuando el anfitrión la elija';
+}
+function renderRoomPicker(){
+ const grid=$('rpickGrid'),q=$('rpickSearch').value.trim().toLowerCase();
+ grid.replaceChildren();
+ const list=movies.filter(m=>m.video_url&&(!q||(roomMovieLabel(m)+' '+(m.title||'')).toLowerCase().includes(q)));
+ if(!list.length){const e=document.createElement('div');e.className='rpick-empty';e.textContent=q?'No hay resultados.':'Todavía no hay películas.';grid.append(e);return}
+ list.forEach(m=>{
+  const b=document.createElement('button');b.type='button';b.className='rpick-item';b.setAttribute('aria-label','Ver '+roomMovieLabel(m)+' en la sala');
+  const i=document.createElement('i');if(m.cover_url)i.style.backgroundImage=cssUrl(m.cover_url);
+  const s=document.createElement('span');s.textContent=isEpisode(m)?roomMovieLabel(m)+' · '+(m.title||''):roomMovieLabel(m);
+  b.append(i,s);b.onclick=()=>{closeRoomPicker();pickRoomMovie(m)};grid.append(b);
+ });
+}
+function openRoomPicker(){
+ if(!room||!isRoomOwner())return;
+ $('rpickSearch').value='';renderRoomPicker();
+ $('roomPicker').classList.remove('hidden');
+}
+function closeRoomPicker(){$('roomPicker').classList.add('hidden')}
+$('rpickClose').onclick=closeRoomPicker;
+$('roomPicker').addEventListener('click',e=>{if(e.target.id==='roomPicker')closeRoomPicker()});
+$('rpickSearch').addEventListener('input',renderRoomPicker);
+$('roomChangeMovie').onclick=openRoomPicker;
+/* El anfitrión elige: se abre el cine, empieza a reproducirse y se envía a todos. */
+function pickRoomMovie(m){
+ if(!isRoomOwner()||!m?.video_url)return;
+ $('roomMovie').value=String(m.id);
  const v=useMedia($('roomPlayer'),m.video_url);
  v.pause();v.src=m.video_url;v.dataset.url=m.video_url;v.load();
- applyControl({action:'pause',time:0,video_url:m.video_url,movie_id:m.id});
  openRoomCinema();
-};
+ solo.play().catch(()=>playerSay('Pulsa reproducir para comenzar.'));
+ applyControl({action:'play',time:0,video_url:m.video_url,movie_id:m.id});
+ updateRoomPickUI();
+}
+/* Invitados: cuando el anfitrión elige una película nueva, se abre sola. */
+function guestFollow(p){
+ if(!room||isRoomOwner()||roomCinemaActive)return;
+ const movie=p.movie_id?movies.find(x=>String(x.id)===String(p.movie_id)):null;
+ const url=movie?.video_url||p.video_url;
+ if(!url||url===guestAutoUrl)return;
+ guestAutoUrl=url;
+ let pv=$('roomPlayer');
+ if(pv.dataset.url!==url){pv=useMedia(pv,url);pv.pause();pv.src=url;pv.dataset.url=url;pv.load()}
+ if(movie)$('roomMovie').value=String(movie.id);
+ openRoomCinema();
+ updateRoomPickUI();
+}
+$('roomMovie').onchange=()=>{const m=movies.find(x=>String(x.id)===String($('roomMovie').value));if(m)pickRoomMovie(m)};
+
 function safeImg(u){u=String(u||'');return /^https:\/\/[^\s"'()<>\\]{1,600}$/.test(u)?u:''}
 function myCard(){
  if(!session)return null;
