@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>One-Punch Man · APOLOPRIMER</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#202020;--red:#e50914;--muted:#aaa;--line:#303030}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Inter,Arial,sans-serif}
+button,a{font:inherit}button{cursor:pointer}
+.top{height:66px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0d0d0d}
+.brand{font-weight:900;letter-spacing:2px;font-size:20px}.brand span{color:var(--red)}
+.top a{color:#ddd;text-decoration:none;font-size:13px}
+main{width:min(1180px,92%);margin:0 auto;padding:28px 0 60px}
+.hero{padding:8px 0 26px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--red);font-weight:800}
+h1{font-size:clamp(32px,6vw,54px);margin:10px 0}.synopsis{max-width:760px;color:#c7c7c7;line-height:1.7}
+.meta{font-size:13px;color:#bbb;margin-top:14px}.meta b{color:#fff}
+.season{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px;margin:13px 0}
+.season h2{font-size:16px;margin:0 0 14px}.episodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:9px}
+.ep{height:46px;border-radius:8px;background:var(--panel2);border:1px solid #383838;color:#fff;font-weight:700}
+.ep:hover,.ep.active{background:var(--red);border-color:var(--red)}
+.player-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}
+.player-head h2{font-size:19px;margin:0}.server{color:var(--muted);font-size:12px}
+.screen{aspect-ratio:16/9;width:100%;position:relative;background:#171717;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+iframe{width:100%;height:100%;border:0;display:block;background:#171717}
+.message{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:25px;color:#ddd;line-height:1.65;background:linear-gradient(135deg,#191919,#101010)}
+.message[hidden]{display:none}.message strong{font-size:17px}.message p{color:#aaa;max-width:560px}
+.links{background:var(--panel);padding:15px;border-radius:10px;margin-top:12px}
+.links label{display:block;font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:1px}
+.linkrow{display:flex;gap:8px}.linkrow input{min-width:0;flex:1;padding:12px;background:#090909;border:1px solid #393939;color:#fff;border-radius:7px}
+.btn{border:0;border-radius:7px;background:var(--red);color:white;padding:11px 16px;font-weight:700}
+.btn.alt{background:#333}.legal{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.legal a{color:#ddd;text-decoration:none;border:1px solid #444;padding:9px 12px;border-radius:7px;font-size:12px}
+.resume{display:none;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin:0 0 18px;border:1px solid #5c2020;background:#211313;border-radius:9px}
+.resume.show{display:flex}.resume span{font-size:13px;color:#ddd}
+footer{text-align:center;padding:24px;color:#777;border-top:1px solid var(--line);font-size:12px}
+@media(max-width:600px){.top{padding:0 4%}.linkrow{flex-wrap:wrap}.linkrow input{flex-basis:100%}.linkrow button{flex:1}.resume{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">APOLO<span>PRIMER</span></div><a href="/">← Volver a Apoloprimer</a></header>
+<main>
+<section class="hero">
+ <div class="eyebrow">APOLOPRIMER · ANIME</div>
+ <h1 id="title">Cargando serie…</h1>
+ <p class="synopsis" id="synopsis"></p>
+ <div class="meta">Audio: <b id="audio"></b> · <span id="episodeCount"></span></div>
+</section>
+<div class="resume" id="resume"><span id="resumeLabel">Continuar viendo</span><button class="btn" id="resumeBtn">Continuar</button></div>
+<section><h2 style="font-size:20px">Temporadas y episodios</h2><div id="seasons"></div></section>
+<section>
+ <div class="player-head"><h2 id="episodeTitle">Selecciona un episodio</h2><span class="server" id="server"></span></div>
+ <div class="screen">
+  <iframe id="frame" title="Reproductor de episodio" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+  <div class="message" id="message"><div><strong id="messageTitle">Listo para reproducir</strong><p id="messageText">Selecciona un episodio de la lista.</p></div></div>
+ </div>
+ <div class="links">
+  <label>ENLACE DEL EPISODIO</label>
+  <div class="linkrow"><input id="episodeUrl" readonly placeholder="Selecciona un episodio"><button class="btn alt" id="copyBtn">Copiar</button><button class="btn" id="openBtn">Abrir</button></div>
+  <div class="legal" id="legalLinks"></div>
+ </div>
+</section>
+</main>
+<footer>APOLOPRIMER · Tu cine privado</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let series=null,current=null,last=null;
+const params=new URLSearchParams(location.search);
+const slug=params.get("s");
+const storageKey="apolo_series_last_"+(slug||"");
+function safeUrl(value){try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)}catch{return false}}
+function setMessage(title,text){$("messageTitle").textContent=title;$("messageText").textContent=text;$("message").hidden=false;$("frame").hidden=true;$("frame").removeAttribute("src")}
+function getEpisode(season,n){const s=series?.temporadas.find(x=>Number(x.n)===Number(season));return s?.episodios.find(x=>Number(x.n)===Number(n))||null}
+function render(){
+ $("title").textContent=series.titulo;$("synopsis").textContent=series.sinopsis;$("audio").textContent=series.audio;
+ const total=series.temporadas.reduce((sum,s)=>sum+s.episodios.length,0);$("episodeCount").textContent=total+" episodios";
+ const legal=$("legalLinks");legal.replaceChildren();
+ for(const service of (series.legal||[])){if(!safeUrl(service.url))continue;const a=document.createElement("a");a.href=service.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver legal · "+service.servicio;legal.append(a)}
+ const root=$("seasons");root.replaceChildren();
+ for(const season of series.temporadas){
+  const group=document.createElement("section");group.className="season";
+  const h=document.createElement("h2");h.textContent="Temporada "+season.n;
+  const grid=document.createElement("div");grid.className="episodes";
+  for(const ep of season.episodios){const b=document.createElement("button");b.className="ep";b.textContent=String(ep.n).padStart(2,"0");b.title=ep.titulo;b.addEventListener("click",()=>play(season.n,ep.n));grid.append(b)}
+  group.append(h,grid);root.append(group);
+ }
+ try{last=JSON.parse(localStorage.getItem(storageKey)||"null")}catch{last=null}
+ if(last&&getEpisode(last.season,last.episode)){
+  $("resumeLabel").textContent="Último capítulo: Temporada "+last.season+" · Episodio "+last.episode;
+  $("resume").classList.add("show");
+ }
+}
+function play(season,n){
+ const ep=getEpisode(season,n);if(!ep)return;
+ current={...ep,season:Number(season)};
+ try{localStorage.setItem(storageKey,JSON.stringify({season:Number(season),episode:Number(n)}))}catch{}
+ document.querySelectorAll(".ep").forEach(b=>b.classList.remove("active"));
+ const seasonIndex=series.temporadas.findIndex(s=>Number(s.n)===Number(season));
+ const btn=document.querySelectorAll(".season")[seasonIndex]?.querySelectorAll(".ep")[Number(n)-1];btn?.classList.add("active");
+ $("resume").classList.remove("show");$("episodeTitle").textContent="T"+season+" · "+ep.titulo;$("server").textContent=ep.servidor||"";
+ $("episodeUrl").value=ep.url||"";
+ if(!ep.url){setMessage("Enlace no configurado","Este episodio está incluido en el catálogo, pero todavía no tiene una URL de reproducción. Puedes abrir los servicios oficiales desde los botones legales.");return}
+ if(!safeUrl(ep.url)){setMessage("Enlace no válido","La dirección del episodio no es una URL HTTP o HTTPS válida.");return}
+ setMessage("Conectando con el servidor","El reproductor está cargando el episodio. Si el proveedor bloquea la inserción, utiliza Abrir.");
+ const frame=$("frame");frame.onload=()=>{if(current?.url===ep.url){$("message").hidden=true;frame.hidden=false}};
+ frame.src=ep.url;
+}
+$("resumeBtn").addEventListener("click",()=>{if(last)play(last.season,last.episode)});
+$("copyBtn").addEventListener("click",async()=>{
+ const input=$("episodeUrl");if(!input.value)return;
+ try{if(navigator.clipboard&&isSecureContext)await navigator.clipboard.writeText(input.value);else{input.focus();input.select();if(!document.execCommand("copy"))throw Error("copy")};$("copyBtn").textContent="¡Copiado!"}
+ catch{$("copyBtn").textContent="Selecciona el enlace";input.focus();input.select()}
+ setTimeout(()=>$("copyBtn").textContent="Copiar",1800);
+});
+$("openBtn").addEventListener("click",()=>{
+ const url=$("episodeUrl").value;if(!safeUrl(url)){setMessage("Sin enlace disponible","Este episodio no tiene una URL configurada.");return}
+ const w=window.open(url,"_blank","noopener,noreferrer");if(!w)setMessage("Ventana bloqueada","El navegador bloqueó la ventana emergente. Permite ventanas emergentes para abrir el episodio.");
+});
+async function init(){
+ if(!slug||!/^[a-z0-9-]+$/i.test(slug)){setMessage("Serie no especificada","Abre la página con ?s=one-punch-man.");return}
+ try{const r=await fetch("/data/series/"+encodeURIComponent(slug)+".json",{cache:"no-cache"});if(!r.ok)throw Error("HTTP "+r.status);series=await r.json();if(!Array.isArray(series.temporadas))throw Error("Datos de serie incompletos");render();setMessage("Selecciona un episodio","Elige un capítulo para comenzar.");}
+ catch(e){console.error(e);$("title").textContent="No se pudo cargar la serie";setMessage("Error al cargar","Comprueba que el archivo de datos de la serie esté disponible.")}
+}
+init();
+</script>
+</body>
+</html>
