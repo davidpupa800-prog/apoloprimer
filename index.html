@@ -1016,6 +1016,10 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 <main>
 <section class="section stream-section app-screen" id="continuar" data-screen="home" style="display:none"><div class="section-heading"><h2>Continuar viendo</h2><span class="muted small">Retoma justo donde lo dejaste</span></div><div class="movie-rail" id="continueRow"></div></section>
 <section class="section stream-section app-screen" id="catalogo" data-screen="home"><div class="section-heading"><h2>Novedades en Apoloprimer</h2><span class="muted small">Lo último que llegó a tu cine</span></div><div class="movie-rail" id="movies" aria-busy="true"><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div><div class="movie skeleton" aria-hidden="true"><div class="poster"></div><div class="movie-info"><b></b><small></small></div></div></div></section>
+<section class="section stream-section app-screen" id="apoloSeriesSection" data-screen="home">
+ <div class="section-heading"><h2>Series en Apoloprimer</h2><span class="muted small">Temporadas y episodios</span></div>
+ <div class="movie-rail" id="apoloSeriesRail"><div class="muted small">Cargando series…</div></div>
+</section>
 <section class="section stream-section app-screen" id="genreRails" data-screen="home"></section>
 <section class="section stream-section app-screen" id="catalogoLegal" data-screen="home">
  <div class="section-heading"><h2>Películas gratis para ver aquí</h2><span class="muted small">Fuentes con licencias abiertas</span></div>
@@ -1151,8 +1155,37 @@ let session=null, isAdmin=false, movies=[], room=null, roomChannel=null, authMod
 const $=id=>document.getElementById(id);
 const say=(id,msg)=>$(id).textContent=msg;
 function notice(){return !supabase ? 'Falta configurar Supabase. Consulta README.md.' : ''}
+
+async function loadStaticSeries(){
+ const rail=$('apoloSeriesRail');if(!rail)return;
+ try{
+  const response=await fetch('/data/series/index.json',{cache:'no-cache'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const payload=await response.json(),items=Array.isArray(payload.series)?payload.series:[];
+  rail.replaceChildren();
+  if(!items.length){rail.innerHTML='<span class="muted small">Todavía no hay series agregadas.</span>';return}
+  items.forEach(item=>{
+   const card=document.createElement('article');card.className='movie';card.tabIndex=0;card.setAttribute('role','link');
+   card.setAttribute('aria-label','Abrir '+(item.titulo||'serie'));
+   const poster=document.createElement('div');poster.className='poster';
+   if(item.portada){poster.style.backgroundImage=cssUrl(item.portada)}else{
+    poster.style.background='radial-gradient(circle at 70% 25%,#7c151b 0,transparent 43%),linear-gradient(145deg,#2a1013,#080808)';
+    const mark=document.createElement('span');mark.textContent='APOLO SERIES';mark.style.cssText='display:flex;height:100%;align-items:center;justify-content:center;color:#fff;font-weight:900;letter-spacing:2px;font-size:13px';poster.append(mark);
+   }
+   const info=document.createElement('div');info.className='movie-info';
+   const title=document.createElement('b');title.className='movie-card-title';title.textContent=item.titulo||item.slug;
+   const detail=document.createElement('small');detail.textContent=(item.audio||'Audio no especificado')+' · Serie';
+   info.append(title,detail);card.append(poster,info);
+   const open=()=>{location.href='/serie.html?s='+encodeURIComponent(item.slug)};
+   card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+   rail.append(card);
+  });
+ }catch(error){console.error('No se pudo cargar el catálogo de series:',error);rail.innerHTML='<span class="muted small">No se pudo cargar el catálogo de series.</span>'}
+}
+
 async function init(){
  try{
+  await loadStaticSeries();
   if(!supabase){$('movies').innerHTML='<div class="muted">La interfaz está lista. Falta conectar Supabase para activar cuentas, catálogo, subidas y salas entre distintos celulares.</div>';return}
   const {data,error}=await supabase.auth.getSession();if(error)console.warn('Sesión:',error);session=data?.session||null;
   try{await refreshUser()}catch(e){console.error('No se pudo actualizar el perfil de usuario:',e);updateHeaderAccount()}
