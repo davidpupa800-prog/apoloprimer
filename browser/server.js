@@ -1,0 +1,218 @@
+// APOLOPRIMER · navegador remoto compartido por sala
+// Lanza un Chromium real por sala y transmite su pantalla (JPEG por WebSocket)
+// a todos los conectados. Solo el anfitrión de la sala puede navegar, hacer
+// clic o escribir; el resto solo observa — igual que el control de la
+// reproducción de películas en esta misma app.
+import http from 'node:http';
+import { chromium } from 'playwright-core';
+import { WebSocketServer, WebSocket } from 'ws';
+
+const env = (k, d) => (process.env[k] || d || '').trim();
+const PORT = Number(env('PORT', '8080'));
+const SUPABASE_URL = env('SUPABASE_URL').replace(/\/+$/, '');
+const SUPABASE_KEY = env('SUPABASE_ANON_KEY');
+const ORIGINS = env('ALLOWED_ORIGINS', 'https://apoloprimer-production.up.railway.app').split(',').map(s => s.trim()).filter(Boolean);
+const MAX_ROOMS = Number(env('MAX_ROOMS', '3'));
+const MAX_CLIENTS_PER_ROOM = Number(env('MAX_CLIENTS_PER_ROOM', '20'));
+const IDLE_TIMEOUT_MS = Number(env('IDLE_TIMEOUT_MS', String(2 * 60 * 1000)));
+const VIEWPORT = { width: Number(env('VIEWPORT_WIDTH', '1280')), height: Number(env('VIEWPORT_HEIGHT', '720')) };
+const START_URL = env('START_URL', 'https://duckduckgo.com');
+
+const missing = ['SUPABASE_URL', 'SUPABASE_ANON_KEY'].filter(k => !env(k));
+if (missing.length) console.warn('Faltan variables:', missing.join(', '));
+
+class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+
+// Verifica el token de Supabase: cualquier cuenta registrada puede entrar,
+// no solo administradores (a diferencia de la API de subidas).
+const userCache = new Map();
+async function verifyUser(token) {
+  if (!token) throw new HttpError(401, 'Inicia sesión para usar el navegador.');
+  const hit = userCache.get(token);
+  if (hit && hit.until > Date.now()) return hit.user;
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new HttpError(401, 'Tu sesión caducó. Vuelve a iniciar sesión.');
+  const user = await r.json();
+  userCache.set(token, { user, until: Date.now() + 5 * 60 * 1000 });
+  if (userCache.size > 1000) userCache.clear();
+  return user;
+}
+
+async function getRoomOwner(code, token) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rooms?select=owner_id&code=eq.${encodeURIComponent(code)}`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+  });
+  const rows = r.ok ? await r.json() : [];
+  if (!Array.isArray(rows) || !rows.length) throw new HttpError(404, 'No encontramos esa sala.');
+  return rows[0].owner_id;
+}
+
+// Protección básica contra SSRF: solo http/https y nada de redes internas.
+function isBlockedUrl(raw) {
+  let u;
+  try { u = new URL(raw); } catch { return true; }
+  if (!/^https?:$/.test(u.protocol)) return true;
+  const h = u.hostname.toLowerCase();
+  if (h === 'localhost' || h === '0.0.0.0' || h === '::1') return true;
+  if (/^127\./.test(h) || /^10\./.test(h) || /^169\.254\./.test(h)) return true;
+  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(h)) return true;
+  if (/^192\.168\./.test(h)) return true;
+  return false;
+}
+
+function toNavigableUrl(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return START_URL;
+  const looksLikeUrl = /^https?:\/\//i.test(raw) || (/^[\w-]+(\.[\w-]+)+(\/.*)?$/i.test(raw) && !raw.includes(' '));
+  if (looksLikeUrl) return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return `https://duckduckgo.com/?q=${encodeURIComponent(raw)}`;
+}
+
+const rooms = new Map(); // code -> RoomBrowser
+
+async function createRoomBrowser(code) {
+  const browser = await chromium.launch({
+    headless: true,
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+  });
+  const context = await browser.newContext({ viewport: VIEWPORT });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  const room = { browser, context, page, cdp, code, clients: new Map(), idleTimer: null };
+  cdp.on('Page.screencastFrame', async ({ data, sessionId }) => {
+    broadcast(room, { type: 'frame', data });
+    try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
+  });
+  await cdp.send('Page.enable');
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 60, maxWidth: VIEWPORT.width, maxHeight: VIEWPORT.height, everyNthFrame: 1 });
+  try { await page.goto(START_URL, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch {}
+  rooms.set(code, room);
+  return room;
+}
+
+function broadcast(room, msg) {
+  const data = JSON.stringify(msg);
+  for (const ws of room.clients.keys()) { if (ws.readyState === WebSocket.OPEN) ws.send(data); }
+}
+
+async function destroyRoomBrowser(code) {
+  const room = rooms.get(code);
+  if (!room) return;
+  rooms.delete(code);
+  try { await room.cdp.send('Page.stopScreencast'); } catch {}
+  try { await room.context.close(); } catch {}
+  try { await room.browser.close(); } catch {}
+}
+
+function scheduleIdleClose(room) {
+  clearTimeout(room.idleTimer);
+  room.idleTimer = setTimeout(() => { if (!room.clients.size) destroyRoomBrowser(room.code); }, IDLE_TIMEOUT_MS);
+}
+
+function sendState(ws, room, isOwner) {
+  ws.send(JSON.stringify({ type: 'state', url: room.page.url(), canControl: isOwner, viewport: VIEWPORT }));
+}
+
+async function handleControl(room, isOwner, msg) {
+  if (!isOwner) return;
+  const { page } = room;
+  try {
+    switch (msg.type) {
+      case 'navigate': {
+        const url = toNavigableUrl(msg.url);
+        if (isBlockedUrl(url)) { broadcast(room, { type: 'denied', reason: 'Esa dirección no está permitida.' }); break; }
+        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 });
+        broadcast(room, { type: 'state', url: page.url() });
+        break;
+      }
+      case 'back': await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); broadcast(room, { type: 'state', url: page.url() }); break;
+      case 'forward': await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {}); broadcast(room, { type: 'state', url: page.url() }); break;
+      case 'reload': await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); break;
+      case 'click': await page.mouse.click(Number(msg.x) || 0, Number(msg.y) || 0); break;
+      case 'wheel': await page.mouse.wheel(Number(msg.dx) || 0, Number(msg.dy) || 0); break;
+      case 'keydown': if (msg.key) await page.keyboard.down(String(msg.key)); break;
+      case 'keyup': if (msg.key) await page.keyboard.up(String(msg.key)); break;
+      case 'text': if (msg.text) await page.keyboard.insertText(String(msg.text)); break;
+    }
+  } catch {
+    // Puede fallar si la página navegó justo durante el gesto; se ignora.
+  }
+}
+
+const server = http.createServer((req, res) => {
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/health')) {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ ok: true, service: 'apoloprimer-browser', rooms: rooms.size, configured: !missing.length }));
+  }
+  res.writeHead(404);
+  res.end();
+});
+
+const wss = new WebSocketServer({ noServer: true });
+
+server.on('upgrade', (req, socket, head) => {
+  const origin = req.headers.origin;
+  const path = (req.url || '').split('?')[0];
+  if (path !== '/ws' || (origin && !ORIGINS.includes(origin) && !ORIGINS.includes('*'))) {
+    socket.destroy();
+    return;
+  }
+  wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
+});
+
+wss.on('connection', ws => {
+  let joined = null; // { code, isOwner }
+  const authTimer = setTimeout(() => { if (!joined) ws.close(1008, 'auth timeout'); }, 8000);
+
+  ws.on('message', async raw => {
+    let msg;
+    try { msg = JSON.parse(raw.toString()); } catch { return; }
+
+    if (!joined) {
+      if (msg.type !== 'auth') return;
+      clearTimeout(authTimer);
+      try {
+        if (missing.length) throw new HttpError(503, 'El navegador remoto no está configurado.');
+        const code = String(msg.room || '').trim().toUpperCase();
+        if (!code) throw new HttpError(400, 'Falta el código de la sala.');
+        const user = await verifyUser(msg.token);
+        const ownerId = await getRoomOwner(code, msg.token);
+        const isOwner = ownerId === user.id;
+        let room = rooms.get(code);
+        if (!room) {
+          if (rooms.size >= MAX_ROOMS) throw new HttpError(503, 'Demasiadas salas usando el navegador a la vez. Inténtalo en unos minutos.');
+          room = await createRoomBrowser(code);
+        }
+        if (room.clients.size >= MAX_CLIENTS_PER_ROOM) throw new HttpError(503, 'Esta sala alcanzó el máximo de espectadores del navegador.');
+        clearTimeout(room.idleTimer);
+        room.clients.set(ws, { userId: user.id, isOwner });
+        joined = { code, isOwner };
+        sendState(ws, room, isOwner);
+      } catch (e) {
+        ws.send(JSON.stringify({ type: 'error', message: e.message || 'No se pudo conectar.' }));
+        ws.close();
+      }
+      return;
+    }
+
+    const room = rooms.get(joined.code);
+    if (!room) return;
+    await handleControl(room, joined.isOwner, msg);
+  });
+
+  ws.on('close', () => {
+    clearTimeout(authTimer);
+    if (!joined) return;
+    const room = rooms.get(joined.code);
+    if (!room) return;
+    room.clients.delete(ws);
+    if (!room.clients.size) scheduleIdleClose(room);
+  });
+});
+
+process.on('SIGTERM', async () => {
+  for (const code of [...rooms.keys()]) await destroyRoomBrowser(code);
+  process.exit(0);
+});
+
+server.listen(PORT, () => console.log('Apoloprimer browser service en el puerto', PORT));

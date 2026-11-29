@@ -41,5 +41,10 @@ Sube `index.html` a un hosting estático junto con este archivo de configuració
 - Configura límites de ancho de banda, almacenamiento, cuotas y facturación del proveedor antes de hacer pública la plataforma.
 - Sube solo películas que tengas derecho a distribuir.
 
+## Navegador remoto por sala (opcional)
+Cada sala puede abrir un navegador compartido (solo el anfitrión lo controla,
+el resto observa). Corre como un servicio aparte en Railway porque usa un
+Chromium real. Instrucciones de despliegue y límites en `browser/README.md`.
+
 ## Prueba local
 Abre el sitio servido desde un servidor web local o hosting HTTPS. Algunos navegadores restringen módulos ES al abrir archivos con `file://`.

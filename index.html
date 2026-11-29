@@ -785,6 +785,9 @@ button:not(.secondary):hover::before{left:130%}
 #salas #leaveRoomBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #salas #leaveRoomBtn:hover{background:rgba(229,9,20,.22)}
 #salas #leaveRoomBtn:active{transform:scale(.94)}
+#salas #toggleBrowserBtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:650;margin-right:8px;transition:background .25s,transform .25s var(--ease)}
+#salas #toggleBrowserBtn.active{background:rgba(229,9,20,.22);color:#ffb3b8;border-color:rgba(255,80,90,.3)}
+#salas #toggleBrowserBtn:active{transform:scale(.94)}
 
 #salas .room-screen{position:relative;margin-top:14px;padding:1.5px;border-radius:16px;background:conic-gradient(from var(--room-angle),rgba(255,255,255,.06) 0deg,rgba(255,45,60,.9) 60deg,rgba(255,255,255,.06) 130deg,rgba(255,255,255,.06) 230deg,rgba(255,45,60,.55) 290deg,rgba(255,255,255,.06) 360deg);animation:roomSpin 5s linear infinite;box-shadow:0 14px 40px -18px rgba(229,9,20,.6)}
 #salas .room-screen video{margin:0!important;border:0!important;border-radius:14.5px!important;max-height:none;box-shadow:none!important}
@@ -795,6 +798,23 @@ button:not(.secondary):hover::before{left:130%}
 #salas .room-empty b{font-size:15px;font-weight:700}
 #salas .room-empty span{font-size:12px;color:var(--muted)}
 #salas .room-screen:has(video[src]:not([src=""])) .room-empty{opacity:0}
+
+#salas .room-browser{position:absolute;inset:1.5px;display:flex;flex-direction:column;border-radius:14.5px;overflow:hidden;background:#06060a}
+#salas .room-browser.hidden{display:none}
+#salas .browser-bar{display:flex;align-items:center;gap:6px;padding:6px;background:rgba(18,18,24,.92);border-bottom:1px solid rgba(255,255,255,.08)}
+#salas .browser-nav-btn{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff}
+#salas .browser-nav-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#salas #browserUrlInput{flex:1;min-width:0;height:30px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:12.5px}
+#salas #browserGoBtn{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:rgba(229,9,20,.85);border:none;color:#fff}
+#salas #browserGoBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#salas .room-browser.no-control .browser-bar,#salas .room-browser.no-control .browser-type-row{display:none}
+#salas .browser-stage{position:relative;flex:1;min-height:0;background:#000;touch-action:none}
+#salas #browserFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+#salas .browser-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--muted);background:rgba(6,6,10,.85)}
+#salas .browser-msg.hidden{display:none}
+#salas .browser-type-row{display:flex;gap:6px;padding:6px;background:rgba(18,18,24,.92);border-top:1px solid rgba(255,255,255,.08)}
+#salas #browserTypeInput{flex:1;min-width:0;height:30px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:12.5px}
+#salas #browserTypeSend,#salas #browserTypeBack{flex:none;height:30px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:12.5px}
 
 #salas #syncStatus{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:12.5px}
 #salas #syncStatus::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#2ecc71;animation:greenPulse 2s infinite}
@@ -1020,11 +1040,30 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
     <div class="room-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M8 21h8M12 17v4M10 9l4 2-4 2Z"/></svg></div>
     <div class="room-id"><div class="room-titleline"><h3 id="roomName">Sala</h3><span class="live-pill"><i></i>EN VIVO</span><span class="room-count" id="roomCount"></span></div>
      <div class="room-code-line">Código <b id="roomCode"></b><button type="button" class="copy-code" id="copyRoomCode" aria-label="Copiar código de la sala"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button></div></div>
+    <button class="secondary" id="toggleBrowserBtn" aria-label="Abrir navegador de la sala"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg><span>Navegador</span></button>
     <button class="secondary" id="leaveRoomBtn" aria-label="Salir de la sala"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg><span>Salir</span></button>
    </div>
    <div class="room-screen">
     <video id="roomPlayer" playsinline preload="auto" title="Toca para abrir el reproductor de cine" aria-label="Abrir reproductor de cine"></video>
     <div class="room-empty" aria-hidden="true"><div class="room-empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div><b id="roomEmptyTitle">Elige una película</b><span id="roomEmptyText">Todos en la sala la verán sincronizada</span></div>
+    <div class="room-browser hidden" id="roomBrowser">
+     <div class="browser-bar">
+      <button type="button" class="browser-nav-btn" id="browserBack" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button type="button" class="browser-nav-btn" id="browserForward" aria-label="Adelante"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" class="browser-nav-btn" id="browserReload" aria-label="Recargar"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button>
+      <input id="browserUrlInput" placeholder="Buscar o escribir una dirección…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" id="browserGoBtn" aria-label="Ir"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+     </div>
+     <div class="browser-stage" id="browserStage">
+      <img id="browserFrame" alt="Navegación en vivo de la sala" draggable="false">
+      <div class="browser-msg hidden" id="browserMsg"></div>
+     </div>
+     <div class="browser-type-row" id="browserTypeRow">
+      <input id="browserTypeInput" placeholder="Escribir en la página…" autocomplete="off">
+      <button type="button" id="browserTypeSend">Enviar</button>
+      <button type="button" id="browserTypeBack" aria-label="Borrar">⌫</button>
+     </div>
+    </div>
    </div>
    <p class="muted small" id="syncStatus">La sala se sincroniza en tiempo real.</p>
    <div class="room-people" id="roomPeople"></div>
@@ -1144,6 +1183,9 @@ const APOLO_R2_API = 'https://charismatic-radiance-production-c78c3357.up.railwa
 /* Endpoint público de lectura. En producción conviene un dominio propio con
    Cloudflare delante: r2.dev tiene límites y no cachea como un dominio real. */
 const R2_PUBLIC = 'https://pub-8e68d6db7daf4052966d45e53ba2aa5f.r2.dev';
+/* Navegador remoto compartido por sala. Pega aquí la URL pública que Railway
+   le dé al nuevo servicio "browser" (termina en .up.railway.app). */
+const APOLO_BROWSER_WS = 'https://PEGA_AQUI_LA_URL_DEL_SERVICIO_BROWSER.up.railway.app';
 /* Canales privados de Realtime para las salas. Con false, cualquier miembro
    podría enviar un mensaje de control haciéndose pasar por el anfitrión.
    Ponlo en true SOLO después de ejecutar este SQL en Supabase:
@@ -1164,6 +1206,7 @@ const R2_PUBLIC = 'https://pub-8e68d6db7daf4052966d45e53ba2aa5f.r2.dev';
 const ROOM_PRIVATE_CHANNELS = false;
 
 let session=null, isAdmin=false, movies=[], room=null, roomChannel=null, authMode='login';
+let browserWS=null, browserCanControl=false, browserOpen=false;
 const $=id=>document.getElementById(id);
 const say=(id,msg)=>{const el=$(id);if(el)el.textContent=msg};
 
@@ -3184,6 +3227,7 @@ function sendChat(){
  $('chatInput').value='';
 }
 $('leaveRoomBtn').onclick=async()=>{
+ closeRoomBrowser();
  if(roomChannel)await supabase.removeChannel(roomChannel);
  roomChannel=null;room=null;
  $('roomPlayer').pause();$('roomPlayer').removeAttribute('src');
@@ -3191,6 +3235,103 @@ $('leaveRoomBtn').onclick=async()=>{
  $('chatMessages').innerHTML='';$('roomPeople').replaceChildren();$('roomCount').textContent='';
  $('syncStatus').textContent='La sala se sincroniza en tiempo real.';
 };
+
+/* Navegador remoto compartido por sala: un Chromium real corre en el
+   servidor y transmite su pantalla por WebSocket. Solo el anfitrión de la
+   sala navega/escribe; el resto solo observa, igual que el reproductor. */
+function browserConfigured(){return !APOLO_BROWSER_WS.includes('PEGA_AQUI')}
+function openRoomBrowser(){
+ if(!room)return;
+ $('roomBrowser').classList.remove('hidden');
+ $('toggleBrowserBtn').classList.add('active');
+ browserOpen=true;
+ if(!browserConfigured()){showBrowserMsg('El navegador remoto aún no está configurado en este servidor.');return}
+ showBrowserMsg('Conectando…');
+ connectRoomBrowser();
+}
+function closeRoomBrowser(){
+ browserOpen=false;
+ $('roomBrowser')?.classList.add('hidden');
+ $('toggleBrowserBtn')?.classList.remove('active');
+ if(browserWS){try{browserWS.close()}catch{}browserWS=null}
+}
+function showBrowserMsg(text){
+ const el=$('browserMsg');
+ if(!el)return;
+ if(text){el.textContent=text;el.classList.remove('hidden')}else el.classList.add('hidden')
+}
+async function connectRoomBrowser(){
+ if(!room||!session)return;
+ if(browserWS){try{browserWS.close()}catch{}}
+ const wsUrl=APOLO_BROWSER_WS.replace(/^http/,'ws').replace(/\/+$/,'')+'/ws';
+ const ws=new WebSocket(wsUrl);
+ browserWS=ws;
+ ws.onopen=async()=>{
+  const token=await freshToken();
+  if(ws!==browserWS)return;
+  ws.send(JSON.stringify({type:'auth',room:room.code,token}));
+ };
+ ws.onmessage=ev=>{
+  let msg;try{msg=JSON.parse(ev.data)}catch{return}
+  if(msg.type==='frame'){
+   showBrowserMsg('');
+   $('browserFrame').src='data:image/jpeg;base64,'+msg.data;
+  }else if(msg.type==='state'){
+   if(typeof msg.canControl==='boolean'){
+    browserCanControl=msg.canControl;
+    $('roomBrowser').classList.toggle('no-control',!browserCanControl);
+   }
+   if(msg.url && document.activeElement!==$('browserUrlInput'))$('browserUrlInput').value=msg.url;
+  }else if(msg.type==='denied'){
+   showBrowserMsg(msg.reason||'Esa acción no está permitida.');
+   setTimeout(()=>showBrowserMsg(''),2500);
+  }else if(msg.type==='error'){
+   showBrowserMsg(msg.message||'No se pudo conectar con el navegador.');
+  }
+ };
+ ws.onclose=()=>{if(browserWS===ws)browserWS=null;if(browserOpen)showBrowserMsg('Se perdió la conexión con el navegador.')};
+ ws.onerror=()=>{};
+}
+function sendBrowserMsg(payload){
+ if(browserWS&&browserWS.readyState===WebSocket.OPEN)browserWS.send(JSON.stringify(payload));
+}
+$('toggleBrowserBtn').onclick=()=>{browserOpen?closeRoomBrowser():openRoomBrowser()};
+$('browserGoBtn').onclick=()=>sendBrowserMsg({type:'navigate',url:$('browserUrlInput').value});
+$('browserUrlInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendBrowserMsg({type:'navigate',url:$('browserUrlInput').value})}});
+$('browserBack').onclick=()=>sendBrowserMsg({type:'back'});
+$('browserForward').onclick=()=>sendBrowserMsg({type:'forward'});
+$('browserReload').onclick=()=>sendBrowserMsg({type:'reload'});
+$('browserTypeSend').onclick=()=>{
+ const v=$('browserTypeInput').value;
+ if(v){sendBrowserMsg({type:'text',text:v});$('browserTypeInput').value=''}
+ sendBrowserMsg({type:'keydown',key:'Enter'});sendBrowserMsg({type:'keyup',key:'Enter'});
+};
+$('browserTypeBack').onclick=()=>{sendBrowserMsg({type:'keydown',key:'Backspace'});sendBrowserMsg({type:'keyup',key:'Backspace'})};
+/* Toque = clic; arrastre = scroll. Coordenadas escaladas al viewport real
+   del navegador remoto (1280x720 por defecto en el servidor). */
+(function(){
+ const stage=$('browserStage'),img=$('browserFrame');
+ let drag=null;
+ const toViewport=e=>{
+  const r=img.getBoundingClientRect();
+  const vw=1280,vh=720;
+  const x=((e.clientX-r.left)/r.width)*vw, y=((e.clientY-r.top)/r.height)*vh;
+  return {x:Math.max(0,Math.min(vw,x)),y:Math.max(0,Math.min(vh,y))};
+ };
+ stage.addEventListener('pointerdown',e=>{if(!browserCanControl)return;drag={lastX:e.clientX,lastY:e.clientY,moved:0,startEvent:e}});
+ stage.addEventListener('pointermove',e=>{
+  if(!drag||!browserCanControl)return;
+  const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;
+  drag.lastX=e.clientX;drag.lastY=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if(drag.moved>6)sendBrowserMsg({type:'wheel',dx:-dx*1.5,dy:-dy*1.5});
+ });
+ stage.addEventListener('pointerup',e=>{
+  if(!drag||!browserCanControl){drag=null;return}
+  if(drag.moved<=6){const p=toViewport(e);sendBrowserMsg({type:'click',x:Math.round(p.x),y:Math.round(p.y)})}
+  drag=null;
+ });
+ stage.addEventListener('pointercancel',()=>{drag=null});
+})();
 
 /* Intro: solo la primera vez en la sesión. */
 (function(){
