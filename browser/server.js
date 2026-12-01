@@ -78,7 +78,7 @@ async function applyViewport(room, width, height) {
   room.viewport = { width: w, height: h };
   await room.page.setViewportSize(room.viewport);
   try { await room.cdp.send('Page.stopScreencast'); } catch {}
-  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 65, maxWidth: w * DPR, maxHeight: h * DPR, everyNthFrame: 1 });
+  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 65, maxWidth: Math.round(w * DPR), maxHeight: Math.round(h * DPR), everyNthFrame: 1 });
   broadcast(room, { type: 'state', url: room.page.url(), viewport: room.viewport });
 }
 
@@ -96,7 +96,7 @@ async function createRoomBrowser(code) {
     try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
   });
   await cdp.send('Page.enable');
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 65, maxWidth: VIEWPORT.width * DPR, maxHeight: VIEWPORT.height * DPR, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 65, maxWidth: Math.round(VIEWPORT.width * DPR), maxHeight: Math.round(VIEWPORT.height * DPR), everyNthFrame: 1 });
   try { await page.goto(START_URL, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch {}
   rooms.set(code, room);
   return room;
