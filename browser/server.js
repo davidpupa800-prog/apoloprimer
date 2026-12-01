@@ -16,6 +16,8 @@ const MAX_ROOMS = Number(env('MAX_ROOMS', '3'));
 const MAX_CLIENTS_PER_ROOM = Number(env('MAX_CLIENTS_PER_ROOM', '20'));
 const IDLE_TIMEOUT_MS = Number(env('IDLE_TIMEOUT_MS', String(2 * 60 * 1000)));
 const VIEWPORT = { width: Number(env('VIEWPORT_WIDTH', '1280')), height: Number(env('VIEWPORT_HEIGHT', '720')) };
+const DPR = Number(env('DEVICE_SCALE', '2'));
+const FRAME_MS = Number(env('FRAME_MS', '33'));
 const START_URL = env('START_URL', 'https://search.brave.com');
 
 const missing = ['SUPABASE_URL', 'SUPABASE_ANON_KEY'].filter(k => !env(k));
@@ -76,7 +78,7 @@ async function applyViewport(room, width, height) {
   room.viewport = { width: w, height: h };
   await room.page.setViewportSize(room.viewport);
   try { await room.cdp.send('Page.stopScreencast'); } catch {}
-  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 55, maxWidth: w, maxHeight: h, everyNthFrame: 2 });
+  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 72, maxWidth: w * DPR, maxHeight: h * DPR, everyNthFrame: 1 });
   broadcast(room, { type: 'state', url: room.page.url(), viewport: room.viewport });
 }
 
@@ -85,7 +87,7 @@ async function createRoomBrowser(code) {
     headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--mute-audio', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--disable-translate'],
   });
-  const context = await browser.newContext({ viewport: VIEWPORT });
+  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: DPR });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   const room = { browser, context, page, cdp, code, clients: new Map(), idleTimer: null, viewport: { ...VIEWPORT } };
@@ -94,7 +96,7 @@ async function createRoomBrowser(code) {
     try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
   });
   await cdp.send('Page.enable');
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 55, maxWidth: VIEWPORT.width, maxHeight: VIEWPORT.height, everyNthFrame: 2 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 72, maxWidth: VIEWPORT.width * DPR, maxHeight: VIEWPORT.height * DPR, everyNthFrame: 1 });
   try { await page.goto(START_URL, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch {}
   rooms.set(code, room);
   return room;
@@ -102,10 +104,19 @@ async function createRoomBrowser(code) {
 
 // Los cuadros van como binario (sin base64) y se omiten si el cliente va atrasado.
 function sendFrame(room, b64) {
-  const buf = Buffer.from(b64, 'base64');
-  for (const ws of room.clients.keys()) {
-    if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 262144) ws.send(buf, { binary: true });
-  }
+  room.pendingFrame = b64;
+  if (room.frameTimer) return;
+  const wait = Math.max(0, FRAME_MS - (Date.now() - (room.lastFrameAt || 0)));
+  room.frameTimer = setTimeout(() => {
+    room.frameTimer = null;
+    const data = room.pendingFrame; room.pendingFrame = null;
+    if (!data) return;
+    room.lastFrameAt = Date.now();
+    const buf = Buffer.from(data, 'base64');
+    for (const ws of room.clients.keys()) {
+      if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 400000) ws.send(buf, { binary: true });
+    }
+  }, wait);
 }
 
 function broadcast(room, msg) {
@@ -148,7 +159,11 @@ async function handleControl(room, isOwner, msg) {
       case 'reload': await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); break;
       case 'viewport': await applyViewport(room, msg.width, msg.height); break;
       case 'click': await page.mouse.click(Number(msg.x) || 0, Number(msg.y) || 0); break;
-      case 'wheel': await page.mouse.wheel(Number(msg.dx) || 0, Number(msg.dy) || 0); break;
+      case 'wheel': {
+        const vp = room.viewport || VIEWPORT;
+        room.cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(vp.width / 2), y: Math.round(vp.height / 2), deltaX: Number(msg.dx) || 0, deltaY: Number(msg.dy) || 0 }).catch(() => {});
+        break;
+      }
       case 'keydown': if (msg.key) await page.keyboard.down(String(msg.key)); break;
       case 'keyup': if (msg.key) await page.keyboard.up(String(msg.key)); break;
       case 'text': if (msg.text) await page.keyboard.insertText(String(msg.text)); break;
