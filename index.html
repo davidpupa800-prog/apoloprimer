@@ -3307,7 +3307,7 @@ async function connectRoomBrowser(){
   ws.send(JSON.stringify({type:'auth',room:room.code,token}));
  };
  ws.onmessage=ev=>{
-  if(ev.data instanceof ArrayBuffer){drawBrowserFrame(ev.data);return}
+  if(ev.data instanceof ArrayBuffer){sendBrowserMsg({type:'ack'});drawBrowserFrame(ev.data);return}
   let msg;try{msg=JSON.parse(ev.data)}catch{return}
   if(msg.type==='state'){
    if(typeof msg.canControl==='boolean'){
@@ -3366,8 +3366,10 @@ function syncBrowserViewport(){
   if(!browserOpen||!browserCanControl)return;
   const r=$('browserStage').getBoundingClientRect();
   if(r.width<100||r.height<100)return;
-  sendBrowserMsg({type:'viewport',width:Math.round(r.width),height:Math.round(r.height)});
- },250);
+  const w=Math.round(r.width),h=Math.round(r.height);
+  if(Math.abs(w-browserVP.width)<8&&Math.abs(h-browserVP.height)<8)return;
+  sendBrowserMsg({type:'viewport',width:w,height:h});
+ },400);
 }
 window.addEventListener('resize',syncBrowserViewport);
 if(window.ResizeObserver)new ResizeObserver(syncBrowserViewport).observe($('browserStage'));

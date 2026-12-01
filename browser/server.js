@@ -16,7 +16,7 @@ const MAX_ROOMS = Number(env('MAX_ROOMS', '3'));
 const MAX_CLIENTS_PER_ROOM = Number(env('MAX_CLIENTS_PER_ROOM', '20'));
 const IDLE_TIMEOUT_MS = Number(env('IDLE_TIMEOUT_MS', String(2 * 60 * 1000)));
 const VIEWPORT = { width: Number(env('VIEWPORT_WIDTH', '1280')), height: Number(env('VIEWPORT_HEIGHT', '720')) };
-const DPR = Number(env('DEVICE_SCALE', '2'));
+const DPR = Number(env('DEVICE_SCALE', '1.5'));
 const FRAME_MS = Number(env('FRAME_MS', '33'));
 const START_URL = env('START_URL', 'https://search.brave.com');
 
@@ -78,14 +78,14 @@ async function applyViewport(room, width, height) {
   room.viewport = { width: w, height: h };
   await room.page.setViewportSize(room.viewport);
   try { await room.cdp.send('Page.stopScreencast'); } catch {}
-  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 72, maxWidth: w * DPR, maxHeight: h * DPR, everyNthFrame: 1 });
+  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 65, maxWidth: w * DPR, maxHeight: h * DPR, everyNthFrame: 1 });
   broadcast(room, { type: 'state', url: room.page.url(), viewport: room.viewport });
 }
 
 async function createRoomBrowser(code) {
   const browser = await chromium.launch({
     headless: true,
-    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--mute-audio', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--disable-translate'],
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--disable-smooth-scrolling', '--mute-audio', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--disable-translate'],
   });
   const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: DPR });
   const page = await context.newPage();
@@ -96,27 +96,34 @@ async function createRoomBrowser(code) {
     try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
   });
   await cdp.send('Page.enable');
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 72, maxWidth: VIEWPORT.width * DPR, maxHeight: VIEWPORT.height * DPR, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 65, maxWidth: VIEWPORT.width * DPR, maxHeight: VIEWPORT.height * DPR, everyNthFrame: 1 });
   try { await page.goto(START_URL, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch {}
   rooms.set(code, room);
   return room;
 }
 
-// Los cuadros van como binario (sin base64) y se omiten si el cliente va atrasado.
+// Los cuadros van como binario y con control de flujo: cada cliente confirma (ack)
+// lo que recibe y solo se le mandan hasta 2 cuadros sin confirmar, así la imagen
+// nunca se atrasa. Si va lento, se salta a siempre el cuadro más reciente.
 function sendFrame(room, b64) {
-  room.pendingFrame = b64;
+  room.latest = Buffer.from(b64, 'base64');
+  room.seq = (room.seq || 0) + 1;
   if (room.frameTimer) return;
   const wait = Math.max(0, FRAME_MS - (Date.now() - (room.lastFrameAt || 0)));
-  room.frameTimer = setTimeout(() => {
-    room.frameTimer = null;
-    const data = room.pendingFrame; room.pendingFrame = null;
-    if (!data) return;
-    room.lastFrameAt = Date.now();
-    const buf = Buffer.from(data, 'base64');
-    for (const ws of room.clients.keys()) {
-      if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 400000) ws.send(buf, { binary: true });
-    }
-  }, wait);
+  room.frameTimer = setTimeout(() => { room.frameTimer = null; pumpFrames(room); }, wait);
+}
+
+function pumpFrames(room) {
+  if (!room.latest) return;
+  const now = Date.now();
+  for (const [ws, c] of room.clients) {
+    if (ws.readyState !== WebSocket.OPEN) continue;
+    if (c.inflight >= 2 && now - (c.sentAt || 0) > 1000) c.inflight = 0; // ack perdido
+    if (c.inflight >= 2 || (c.lastSeq || 0) >= room.seq) continue;
+    ws.send(room.latest, { binary: true });
+    c.inflight = (c.inflight || 0) + 1; c.lastSeq = room.seq; c.sentAt = now;
+    room.lastFrameAt = now;
+  }
 }
 
 function broadcast(room, msg) {
@@ -219,7 +226,7 @@ wss.on('connection', ws => {
         }
         if (room.clients.size >= MAX_CLIENTS_PER_ROOM) throw new HttpError(503, 'Esta sala alcanzó el máximo de espectadores del navegador.');
         clearTimeout(room.idleTimer);
-        room.clients.set(ws, { userId: user.id, isOwner });
+        room.clients.set(ws, { userId: user.id, isOwner, inflight: 0, lastSeq: 0, sentAt: 0 });
         joined = { code, isOwner };
         sendState(ws, room, isOwner);
       } catch (e) {
@@ -231,6 +238,11 @@ wss.on('connection', ws => {
 
     const room = rooms.get(joined.code);
     if (!room) return;
+    if (msg.type === 'ack') {
+      const c = room.clients.get(ws);
+      if (c) { c.inflight = Math.max(0, (c.inflight || 0) - 1); pumpFrames(room); }
+      return;
+    }
     await handleControl(room, joined.isOwner, msg);
   });
 
