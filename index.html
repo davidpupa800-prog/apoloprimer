@@ -980,12 +980,21 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 .series-credit{margin:8px 20px 0;font-size:11px;color:var(--dim)}
 .series-credit:empty{display:none}
 </style>
+<style>/* Ver películas requiere cuenta */
+.guest-only{display:none}
+body.is-guest .guest-only{display:flex}
+.guest-cta{align-items:center;gap:10px;margin-top:14px;padding:10px 14px;border-radius:14px;background:rgba(229,9,20,.16);border:1px solid rgba(255,58,71,.38);color:#ffd5d8;font-size:14px;font-weight:600;cursor:pointer;width:max-content;max-width:100%;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.guest-cta svg{width:18px;height:18px;flex:none}
+.guest-cta b{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.auth-note{display:flex;gap:10px;align-items:flex-start;margin:-4px 0 16px;padding:12px 14px;border-radius:14px;background:rgba(229,9,20,.12);border:1px solid rgba(255,58,71,.3);color:#ffd5d8;font-size:14px;line-height:1.45}
+.auth-note svg{width:18px;height:18px;flex:none;margin-top:1px}
+</style>
 </head>
 <body>
 <noscript><div id="apoloNoJs">Apoloprimer necesita JavaScript para reproducir el catálogo y abrir las salas.</div></noscript>
 <div id="introA" aria-hidden="true"><div class="ia-wrap"><div class="ia-glow"></div><div class="ia-ring"></div><div class="ia-ring r2"></div><svg viewBox="0 0 64 64"><defs><linearGradient id="iaA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="iaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient><linearGradient id="iaS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="iaC"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></clipPath></defs><g class="ia-fill"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#iaA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#iaB)"/></g><g clip-path="url(#iaC)"><rect class="ia-sheen" x="14" y="0" width="22" height="64" fill="url(#iaS)" transform="skewX(-18)"/></g><path class="ia-line" d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></svg></div><div class="ia-bar"></div></div>
 <header class="stream-header"><div class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient></defs><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#lgA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#lgB)"/><path d="M13 50c10-8 24-7 40 5" fill="none" stroke="#ff6a4a" stroke-width="1" opacity=".7"/></svg><span class="logo-text"><span class="logo-name"><b>APOLO</b><i>PRIMER</i></span><small>TU CINE PRIVADO</small></span></div><nav class="top-nav"><a class="nav-active" href="#" data-go="home">Inicio</a><a href="#" data-go="explore">Explorar</a><a href="#" data-go="search">Buscar</a><a href="#" data-go="mylist">Mi lista</a><a href="#" data-go="downloads">Descargas</a><a href="#" data-go="rooms">Salas</a></nav><div class="right header-actions"><button class="icon-action" id="searchJump" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button><button class="account-chip" id="accountChip" type="button" aria-label="Abrir cuenta"><span class="account-chip-avatar" id="headerAvatar">A</span><span class="account-chip-name" id="headerAccountName">Entrar</span><span class="account-chip-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button></div></header>
-<section id="featuredHero" class="stream-hero app-screen" data-screen="home"><div class="hero-bg" id="heroBg"></div><video id="featuredPreviewVideo" class="featured-preview-video" muted playsinline preload="none" aria-hidden="true"></video><div class="hero-shade"></div><div class="hero-poster" id="heroPoster" aria-hidden="true"><i></i></div><div class="hero-dots" id="heroDots" aria-label="Películas destacadas"></div><div class="hero-content" id="heroContent"><div class="eyebrow" id="featuredEyebrow">DESTACADO EN APOLOPRIMER</div><h1 id="featuredTitle">Tu cine. Tu mundo.</h1><p id="featuredDescription">Descubre películas y comparte una función con tus amigos desde cualquier lugar.</p><div class="hero-actions"><button id="featuredPlay"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>Reproducir</button><button class="secondary" id="featuredList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Mi lista</button></div></div><div class="hero-meta">Películas · Series · Estrenos</div>
+<section id="featuredHero" class="stream-hero app-screen" data-screen="home"><div class="hero-bg" id="heroBg"></div><video id="featuredPreviewVideo" class="featured-preview-video" muted playsinline preload="none" aria-hidden="true"></video><div class="hero-shade"></div><div class="hero-poster" id="heroPoster" aria-hidden="true"><i></i></div><div class="hero-dots" id="heroDots" aria-label="Películas destacadas"></div><div class="hero-content" id="heroContent"><div class="eyebrow" id="featuredEyebrow">DESTACADO EN APOLOPRIMER</div><h1 id="featuredTitle">Tu cine. Tu mundo.</h1><p id="featuredDescription">Descubre películas y comparte una función con tus amigos desde cualquier lugar.</p><div class="hero-actions"><button id="featuredPlay"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>Reproducir</button><button class="secondary" id="featuredList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Mi lista</button></div><div class="guest-cta guest-only" id="guestCta" role="button" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Regístrate gratis para ver películas · <b>Crear cuenta</b></span></div></div><div class="hero-meta">Películas · Series · Estrenos</div>
 <div class="home-category-wrap" id="homeCategoryWrap">
  <button class="home-category-trigger" id="homeCategoryTrigger" type="button" aria-haspopup="true" aria-expanded="false">Categorías <span aria-hidden="true">▾</span></button>
  <div class="home-category-menu hidden" id="homeCategoryMenu" role="menu" aria-label="Elegir categoría">
@@ -1085,7 +1094,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 </nav>
 <footer class="site-footer"><div class="footer-brand"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#lgA)"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#lgB)"/></svg><div><b>APOLO<i>PRIMER</i></b><small>Tu cine privado</small></div></div><nav class="footer-links" aria-label="Accesos rápidos"><a href="#" data-go="home">Inicio</a><a href="#" data-go="explore">Explorar</a><a href="#" data-go="search">Buscar</a><a href="#" data-go="mylist">Mi lista</a><a href="#" data-go="rooms">Salas</a></nav><p>© 2026 Apoloprimer · Publica únicamente películas que tengas derecho a distribuir.</p></footer>
 <div class="modal hidden" id="downloadModal"><div class="modal-card download-modal-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0">Descargar</h2><button class="secondary" id="downloadClose" type="button" aria-label="Cerrar">×</button></div><div class="download-poster-line"><img id="downloadPoster" alt="Portada"><div><b id="downloadTitle">Contenido</b><small class="muted" id="downloadEpisode">Vídeo de tu biblioteca</small></div></div><b>Calidad disponible</b><div class="download-quality-grid" id="downloadQualities"><button class="download-quality active" type="button">Original</button></div><p class="download-note" id="downloadQualityNote">Se descargará el archivo original disponible en Apoloprimer. Las opciones 360p, 540p, 720p y HD solo aparecerán cuando existan versiones codificadas reales; no se simularán calidades.</p><button id="downloadStart" type="button">Descargar archivo</button><p class="muted small" id="downloadStatus" aria-live="polite"></p></div></div>
-<div class="modal hidden" id="authModal"><div class="modal-card"><h2 id="authTitle">Entrar</h2><label>Correo electrónico<input id="authEmail" type="email" autocomplete="email"></label><label>Contraseña<input id="authPassword" type="password" autocomplete="current-password"></label><div class="uploadrow"><button id="authSubmit">Entrar</button><button class="secondary" id="authToggle">Crear cuenta</button><button class="secondary" id="authClose">Cerrar</button></div><p class="muted small" id="authStatus"></p></div></div>
+<div class="modal hidden" id="authModal"><div class="modal-card"><h2 id="authTitle">Entrar</h2><p class="auth-note hidden" id="authNote"></p><label>Correo electrónico<input id="authEmail" type="email" autocomplete="email"></label><label>Contraseña<input id="authPassword" type="password" autocomplete="current-password"></label><div class="uploadrow"><button id="authSubmit">Entrar</button><button class="secondary" id="authToggle">Crear cuenta</button><button class="secondary" id="authClose">Cerrar</button></div><p class="muted small" id="authStatus"></p></div></div>
 
 <div class="modal hidden account-modal" id="accountModal"><div class="account-shell">
  <div class="account-topbar"><div class="logo account-brand-home"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="lgB2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient></defs><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#lgA2)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#lgB2)"/><path d="M13 50c10-8 24-7 40 5" fill="none" stroke="#ff6a4a" stroke-width="1" opacity=".7"/></svg><span class="logo-text"><span class="logo-name"><b>APOLO</b><i>PRIMER</i></span><small>TU CINE PRIVADO</small></span></div><div class="account-top-actions"><button class="account-icon" id="accountSearchBtn" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button><button class="account-icon" id="accountBell" type="button" aria-label="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i></i></button><button class="account-user" id="accountTopUser" type="button"><span class="avatar account-mini-avatar" id="accountMiniAvatar">A</span><svg class="account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><button class="account-close" id="accountClose" type="button" aria-label="Cerrar cuenta">×</button></div><div class="account-notice-pop hidden" id="accountNoticePop"><div class="notice-pop-head"><b>Notificaciones</b><button type="button" id="closeNoticePop" aria-label="Cerrar">×</button></div><div class="notice-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b>Todo al día</b><small>Aquí aparecerán los avisos de Apoloprimer.</small></div></div></div>
@@ -1185,7 +1194,7 @@ const APOLO_R2_API = 'https://charismatic-radiance-production-c78c3357.up.railwa
 const R2_PUBLIC = 'https://pub-8e68d6db7daf4052966d45e53ba2aa5f.r2.dev';
 /* Navegador remoto compartido por sala. Pega aquí la URL pública que Railway
    le dé al nuevo servicio "browser" (termina en .up.railway.app). */
-const APOLO_BROWSER_WS = 'https://PEGA_AQUI_LA_URL_DEL_SERVICIO_BROWSER.up.railway.app';
+const APOLO_BROWSER_WS = 'https://apoloprimer-browser-production.up.railway.app';
 /* Canales privados de Realtime para las salas. Con false, cualquier miembro
    podría enviar un mensaje de control haciéndose pasar por el anfitrión.
    Ponlo en true SOLO después de ejecutar este SQL en Supabase:
@@ -1273,6 +1282,7 @@ async function refreshUser(){
  if(session)populateAccount();
 }
 function updateHeaderAccount(){
+ document.body.classList.toggle('is-guest',!session);
  const chip=$('accountChip'),avatar=$('headerAvatar'),label=$('headerAccountName');
  if(!chip||!avatar||!label)return;
  const meta=session?.user?.user_metadata||{},name=meta.display_name||meta.username||session?.user?.email?.split('@')[0]||'Entrar';
@@ -1455,18 +1465,32 @@ async function accountSignOut(){
  document.body.classList.remove('account-open');
 }
 $('securitySignOut').onclick=accountSignOut;$('planSignOut').onclick=accountSignOut;
-function showAuth(){
- authMode='login';
- $('authTitle').textContent='Entrar';$('authSubmit').textContent='Entrar';$('authToggle').textContent='Crear cuenta';
- $('authStatus').textContent='';$('authModal').classList.remove('hidden');
-}
-$('authToggle').onclick=()=>{
- authMode=authMode==='login'?'signup':'login';
+/* Ver películas requiere cuenta: quien no ha iniciado sesión ve el formulario
+   de registro y, al entrar, la película que eligió empieza sola. */
+let pendingWatch=null;
+const LOCK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function setAuthMode(mode){
+ authMode=mode;
  $('authTitle').textContent=authMode==='login'?'Entrar':'Crear cuenta';
  $('authSubmit').textContent=authMode==='login'?'Entrar':'Registrarme';
  $('authToggle').textContent=authMode==='login'?'Crear cuenta':'Ya tengo cuenta';
-};
-$('authClose').onclick=()=>$('authModal').classList.add('hidden');
+}
+function showAuth(mode='login',note=''){
+ pendingWatch=null;
+ setAuthMode(mode);
+ const n=$('authNote');n.innerHTML=note?LOCK_ICON+'<span></span>':'';if(note)n.querySelector('span').textContent=note;n.classList.toggle('hidden',!note);
+ $('authStatus').textContent='';$('authModal').classList.remove('hidden');
+}
+function requireAccount(action,note='Para ver películas en Apoloprimer necesitas una cuenta. Regístrate gratis o entra con tu correo.'){
+ if(session)return true;
+ showAuth('signup',note);
+ pendingWatch=typeof action==='function'?action:null;
+ return false;
+}
+$('authToggle').onclick=()=>setAuthMode(authMode==='login'?'signup':'login');
+$('authClose').onclick=()=>{pendingWatch=null;$('authModal').classList.add('hidden')};
+$('guestCta')?.addEventListener('click',()=>showAuth('signup','Crea tu cuenta gratis para ver películas y series en Apoloprimer.'));
+$('guestCta')?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('guestCta').click()}});
 $('authSubmit').onclick=async()=>{
  if(!supabase)return;
  const btn=$('authSubmit');if(btn.disabled)return;
@@ -1476,7 +1500,11 @@ $('authSubmit').onclick=async()=>{
  try{
   const r=authMode==='login'?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});
   say('authStatus',r.error?.message||(r.data?.session?'¡Bienvenido!':'Listo. Revisa tu correo para confirmar la cuenta.'));
-  if(!r.error&&r.data?.session)$('authModal').classList.add('hidden');
+  if(!r.error&&r.data?.session){
+   $('authModal').classList.add('hidden');
+   session=r.data.session;
+   if(pendingWatch){const go=pendingWatch;pendingWatch=null;setTimeout(go,120)}
+  }
  }catch(e){say('authStatus','No se pudo conectar. Revisa tu internet e inténtalo de nuevo.')}
  finally{btn.disabled=false}
 };
@@ -2149,6 +2177,7 @@ function renderDownloadLibrary(){
  });
 }
 function openDownloadDialog(movie){
+ if(!requireAccount(()=>openDownloadDialog(movie),'Para descargar películas necesitas una cuenta. Regístrate gratis o entra con tu correo.'))return;
  if(!movie)return;
  downloadMovie=movie;
  $('downloadTitle').textContent=movie.title||'Vídeo';
@@ -2203,6 +2232,7 @@ renderDownloadLibrary();
 
 function openMovie(m){
  if(nextEpisodeTimer){clearTimeout(nextEpisodeTimer);nextEpisodeTimer=null}
+ if(m?.video_url&&!requireAccount(()=>openMovie(m),'Para ver «'+(m.title||'esta película')+'» necesitas una cuenta. Regístrate gratis o entra con tu correo.'))return;
  openMovieBase(m);
  if(m?.video_url)afterOpenMovie(m);
 }
@@ -3360,6 +3390,7 @@ function legalLicenseLabel(url){
  return 'Licencia abierta declarada';
 }
 function openLegalMovie(item){
+ if(!requireAccount(()=>openLegalMovie(item),'Para ver «'+(item?.title||'esta película')+'» necesitas una cuenta. Regístrate gratis o entra con tu correo.'))return;
  const modal=$('legalMoviePlayer'),frame=$('legalMovieFrame');
  $('legalMoviePlayerTitle').textContent=item.title||'Película';
  $('legalMovieAttribution').textContent='Fuente: Internet Archive · '+legalLicenseLabel(item.licenseurl)+' · '+(item.identifier||'');
