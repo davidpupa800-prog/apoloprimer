@@ -764,11 +764,11 @@ button:not(.secondary):hover::before{left:130%}
 #salas .room-video,#salas .chat-panel{position:relative;background:linear-gradient(180deg,rgba(32,32,42,.92),rgba(18,18,24,.96));border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
 #salas .room-video::before{content:"";position:absolute;inset:0 0 auto;height:120px;border-radius:inherit;background:radial-gradient(90% 100% at 0 0,rgba(229,9,20,.22),transparent 70%);pointer-events:none}
 
-#salas .room-head{position:relative;display:flex;align-items:center;gap:12px}
+#salas .room-head{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
 #salas .room-badge{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:linear-gradient(145deg,#ff3a46,#a3060f);animation:badgeGlow 3s ease-in-out infinite}
 #salas .room-badge svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#salas .room-id{flex:1;min-width:0}
-#salas .room-titleline{display:flex;align-items:center;gap:8px;min-width:0}
+#salas .room-id{flex:1 1 170px;min-width:0}
+#salas .room-titleline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
 #salas #roomName{margin:0;font-size:18px;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #salas .live-pill{display:inline-flex;align-items:center;gap:5px;flex:none;padding:2px 7px 2px 6px;border-radius:999px;font-size:9.5px;font-weight:800;letter-spacing:.1em;color:#ff6b75;background:rgba(229,9,20,.14);border:1px solid rgba(255,70,80,.35)}
 #salas .live-pill i{width:6px;height:6px;border-radius:50%;background:#ff3b48;animation:livePulse 1.8s infinite}
@@ -785,7 +785,10 @@ button:not(.secondary):hover::before{left:130%}
 #salas #leaveRoomBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #salas #leaveRoomBtn:hover{background:rgba(229,9,20,.22)}
 #salas #leaveRoomBtn:active{transform:scale(.94)}
-#salas #toggleBrowserBtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:650;margin-right:8px;transition:background .25s,transform .25s var(--ease)}
+#salas #toggleBrowserBtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:650;transition:background .25s,transform .25s var(--ease)}
+#salas #toggleBrowserBtn{margin-left:auto}
+#salas .room-screen.browser-on{height:min(74vh,640px);aspect-ratio:auto}
+#salas .room-screen.browser-on video{height:100%!important;max-height:none}
 #salas #toggleBrowserBtn.active{background:rgba(229,9,20,.22);color:#ffb3b8;border-color:rgba(255,80,90,.3)}
 #salas #toggleBrowserBtn:active{transform:scale(.94)}
 
@@ -1215,7 +1218,7 @@ const APOLO_BROWSER_WS = 'https://apoloprimer-browser-production.up.railway.app'
 const ROOM_PRIVATE_CHANNELS = false;
 
 let session=null, isAdmin=false, movies=[], room=null, roomChannel=null, authMode='login';
-let browserWS=null, browserCanControl=false, browserOpen=false;
+let browserWS=null, browserCanControl=false, browserOpen=false, browserVP={width:1280,height:720}, browserVPTimer=null;
 const $=id=>document.getElementById(id);
 const say=(id,msg)=>{const el=$(id);if(el)el.textContent=msg};
 
@@ -3274,6 +3277,7 @@ function openRoomBrowser(){
  if(!room)return;
  $('roomBrowser').classList.remove('hidden');
  $('toggleBrowserBtn').classList.add('active');
+ document.querySelector('#salas .room-screen')?.classList.add('browser-on');
  browserOpen=true;
  if(!browserConfigured()){showBrowserMsg('El navegador remoto aún no está configurado en este servidor.');return}
  showBrowserMsg('Conectando…');
@@ -3283,6 +3287,7 @@ function closeRoomBrowser(){
  browserOpen=false;
  $('roomBrowser')?.classList.add('hidden');
  $('toggleBrowserBtn')?.classList.remove('active');
+ document.querySelector('#salas .room-screen')?.classList.remove('browser-on');
  if(browserWS){try{browserWS.close()}catch{}browserWS=null}
 }
 function showBrowserMsg(text){
@@ -3310,7 +3315,9 @@ async function connectRoomBrowser(){
    if(typeof msg.canControl==='boolean'){
     browserCanControl=msg.canControl;
     $('roomBrowser').classList.toggle('no-control',!browserCanControl);
+    if(browserCanControl)syncBrowserViewport();
    }
+   if(msg.viewport&&msg.viewport.width)browserVP=msg.viewport;
    if(msg.url && document.activeElement!==$('browserUrlInput'))$('browserUrlInput').value=msg.url;
   }else if(msg.type==='denied'){
    showBrowserMsg(msg.reason||'Esa acción no está permitida.');
@@ -3322,6 +3329,16 @@ async function connectRoomBrowser(){
  ws.onclose=()=>{if(browserWS===ws)browserWS=null;if(browserOpen)showBrowserMsg('Se perdió la conexión con el navegador.')};
  ws.onerror=()=>{};
 }
+function syncBrowserViewport(){
+ clearTimeout(browserVPTimer);
+ browserVPTimer=setTimeout(()=>{
+  if(!browserOpen||!browserCanControl)return;
+  const r=$('browserStage').getBoundingClientRect();
+  if(r.width<100||r.height<100)return;
+  sendBrowserMsg({type:'viewport',width:Math.round(r.width),height:Math.round(r.height)});
+ },250);
+}
+window.addEventListener('resize',syncBrowserViewport);
 function sendBrowserMsg(payload){
  if(browserWS&&browserWS.readyState===WebSocket.OPEN)browserWS.send(JSON.stringify(payload));
 }
@@ -3344,7 +3361,7 @@ $('browserTypeBack').onclick=()=>{sendBrowserMsg({type:'keydown',key:'Backspace'
  let drag=null;
  const toViewport=e=>{
   const r=img.getBoundingClientRect();
-  const vw=1280,vh=720;
+  const vw=browserVP.width,vh=browserVP.height;
   const x=((e.clientX-r.left)/r.width)*vw, y=((e.clientY-r.top)/r.height)*vh;
   return {x:Math.max(0,Math.min(vw,x)),y:Math.max(0,Math.min(vh,y))};
  };

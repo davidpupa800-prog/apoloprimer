@@ -70,6 +70,16 @@ function toNavigableUrl(input) {
 
 const rooms = new Map(); // code -> RoomBrowser
 
+async function applyViewport(room, width, height) {
+  const w = Math.max(320, Math.min(1280, Math.round(width) || VIEWPORT.width));
+  const h = Math.max(320, Math.min(1600, Math.round(height) || VIEWPORT.height));
+  room.viewport = { width: w, height: h };
+  await room.page.setViewportSize(room.viewport);
+  try { await room.cdp.send('Page.stopScreencast'); } catch {}
+  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: w, maxHeight: h, everyNthFrame: 1 });
+  broadcast(room, { type: 'state', url: room.page.url(), viewport: room.viewport });
+}
+
 async function createRoomBrowser(code) {
   const browser = await chromium.launch({
     headless: true,
@@ -78,7 +88,7 @@ async function createRoomBrowser(code) {
   const context = await browser.newContext({ viewport: VIEWPORT });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
-  const room = { browser, context, page, cdp, code, clients: new Map(), idleTimer: null };
+  const room = { browser, context, page, cdp, code, clients: new Map(), idleTimer: null, viewport: { ...VIEWPORT } };
   cdp.on('Page.screencastFrame', async ({ data, sessionId }) => {
     broadcast(room, { type: 'frame', data });
     try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
@@ -110,7 +120,7 @@ function scheduleIdleClose(room) {
 }
 
 function sendState(ws, room, isOwner) {
-  ws.send(JSON.stringify({ type: 'state', url: room.page.url(), canControl: isOwner, viewport: VIEWPORT }));
+  ws.send(JSON.stringify({ type: 'state', url: room.page.url(), canControl: isOwner, viewport: room.viewport }));
 }
 
 async function handleControl(room, isOwner, msg) {
@@ -128,6 +138,7 @@ async function handleControl(room, isOwner, msg) {
       case 'back': await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); broadcast(room, { type: 'state', url: page.url() }); break;
       case 'forward': await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {}); broadcast(room, { type: 'state', url: page.url() }); break;
       case 'reload': await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); break;
+      case 'viewport': await applyViewport(room, msg.width, msg.height); break;
       case 'click': await page.mouse.click(Number(msg.x) || 0, Number(msg.y) || 0); break;
       case 'wheel': await page.mouse.wheel(Number(msg.dx) || 0, Number(msg.dy) || 0); break;
       case 'keydown': if (msg.key) await page.keyboard.down(String(msg.key)); break;
