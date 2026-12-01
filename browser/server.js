@@ -16,7 +16,7 @@ const MAX_ROOMS = Number(env('MAX_ROOMS', '3'));
 const MAX_CLIENTS_PER_ROOM = Number(env('MAX_CLIENTS_PER_ROOM', '20'));
 const IDLE_TIMEOUT_MS = Number(env('IDLE_TIMEOUT_MS', String(2 * 60 * 1000)));
 const VIEWPORT = { width: Number(env('VIEWPORT_WIDTH', '1280')), height: Number(env('VIEWPORT_HEIGHT', '720')) };
-const START_URL = env('START_URL', 'https://duckduckgo.com');
+const START_URL = env('START_URL', 'https://search.brave.com');
 
 const missing = ['SUPABASE_URL', 'SUPABASE_ANON_KEY'].filter(k => !env(k));
 if (missing.length) console.warn('Faltan variables:', missing.join(', '));
@@ -65,7 +65,7 @@ function toNavigableUrl(input) {
   if (!raw) return START_URL;
   const looksLikeUrl = /^https?:\/\//i.test(raw) || (/^[\w-]+(\.[\w-]+)+(\/.*)?$/i.test(raw) && !raw.includes(' '));
   if (looksLikeUrl) return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-  return `https://duckduckgo.com/?q=${encodeURIComponent(raw)}`;
+  return `https://search.brave.com/search?q=${encodeURIComponent(raw)}&source=web`;
 }
 
 const rooms = new Map(); // code -> RoomBrowser
