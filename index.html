@@ -814,6 +814,8 @@ button:not(.secondary):hover::before{left:130%}
 .room-browser #browserFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .room-browser .browser-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--muted);background:rgba(6,6,10,.85)}
 .room-browser .browser-msg.hidden{display:none}
+.room-browser #nekoFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:block}
+.room-browser #nekoFrame.hidden,.room-browser.neko #browserFrame,.room-browser.neko #browserPlayHere{display:none}
 #salas .room-screen.browser-on{animation:none;box-shadow:none}
 .room-browser #browserPlayHere{position:absolute;left:50%;bottom:12px;translate:-50% 0;z-index:3;display:inline-flex;align-items:center;gap:8px;height:44px;margin:0;padding:0 18px;border-radius:999px;border:none;background:#e50914;color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.55);white-space:nowrap}
 .room-browser #browserPlayHere.hidden,.room-browser.no-control #browserPlayHere{display:none}
@@ -1070,6 +1072,7 @@ body.is-guest .guest-only{display:flex}
      </div>
      <div class="browser-stage" id="browserStage">
       <canvas id="browserFrame" aria-label="Navegación en vivo de la sala"></canvas>
+      <iframe id="nekoFrame" class="hidden" title="Navegador de la sala" allow="autoplay; fullscreen; clipboard-read; clipboard-write; encrypted-media; picture-in-picture" referrerpolicy="no-referrer"></iframe>
       <div class="browser-msg hidden" id="browserMsg"></div>
       <button type="button" class="hidden" id="browserPlayHere">▶ Ver en el reproductor</button>
      </div>
@@ -1201,6 +1204,9 @@ const R2_PUBLIC = 'https://pub-8e68d6db7daf4052966d45e53ba2aa5f.r2.dev';
 /* Navegador remoto compartido por sala. Pega aquí la URL pública que Railway
    le dé al nuevo servicio "browser" (termina en .up.railway.app). */
 const APOLO_BROWSER_WS = 'https://apoloprimer-browser-production.up.railway.app';
+/* Navegador por video en vivo (neko + Brave) en el servidor propio. Mientras
+   diga PEGA_AQUI se usa el navegador por imágenes de arriba. Ver neko/README.md. */
+const APOLO_NEKO_URL = 'https://PEGA_AQUI_LA_URL_DEL_SERVIDOR_NEKO';
 /* Canales privados de Realtime para las salas. Con false, cualquier miembro
    podría enviar un mensaje de control haciéndose pasar por el anfitrión.
    Ponlo en true SOLO después de ejecutar este SQL en Supabase:
@@ -2808,7 +2814,12 @@ async function enterRoom(r){
  roomChannel=supabase.channel('room-'+r.code,{config:{private:ROOM_PRIVATE_CHANNELS,broadcast:{self:false},presence:{key:session.user.id}}});
  roomChannel.on('broadcast',{event:'chat'},({payload})=>addChat(payload.name,payload.text,false,payload.card));
  roomChannel.on('broadcast',{event:'control'},({payload})=>{if(fromOwner(payload)&&senderPresent(payload.sender)){guestFollow(payload);applyControl(payload,false)}});
- roomChannel.on('broadcast',{event:'request_state'},async()=>{if(isRoomOwner())await sendRoomState()});
+ roomChannel.on('broadcast',{event:'request_state'},async()=>{if(isRoomOwner()){await sendRoomState();if(nekoMode&&browserOpen)nekoAnnounce(true)}});
+ roomChannel.on('broadcast',{event:'browser'},({payload})=>{
+  if(!fromOwner(payload)||isRoomOwner()||!nekoConfigured())return;
+  if(payload.open&&!browserOpen)openRoomBrowser();
+  else if(!payload.open&&browserOpen)closeRoomBrowser();
+ });
  roomChannel.on('broadcast',{event:'room_state'},({payload})=>{if(fromOwner(payload)&&senderPresent(payload.sender)){guestFollow(payload);applyControl(payload,false)}});
  roomChannel.on('presence',{event:'sync'},()=>{
   const n=Object.keys(roomChannel.presenceState()).length;
@@ -3276,17 +3287,60 @@ $('leaveRoomBtn').onclick=async()=>{
    servidor y transmite su pantalla por WebSocket. Solo el anfitrión de la
    sala navega/escribe; el resto solo observa, igual que el reproductor. */
 function browserConfigured(){return !APOLO_BROWSER_WS.includes('PEGA_AQUI')}
+function nekoConfigured(){return !APOLO_NEKO_URL.includes('PEGA_AQUI')}
+let nekoMode=false,nekoBeat=null,nekoQueue=Promise.resolve();
+async function nekoApi(path,extra={}){
+ const token=await freshToken();
+ const r=await fetch(APOLO_NEKO_URL.replace(/\/+$/,'')+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:room?.code,token,...extra})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||'No se pudo conectar con el navegador de la sala.');
+ return j;
+}
+/* Las órdenes de la barra se mandan en fila para que lleguen en orden. */
+function nekoCmd(path,extra){
+ nekoQueue=nekoQueue.then(()=>nekoApi(path,extra)).catch(e=>{showBrowserMsg(e.message);setTimeout(()=>showBrowserMsg(''),2500)});
+}
+function nekoAnnounce(open){
+ if(isRoomOwner()&&roomChannel)roomChannel.send({type:'broadcast',event:'browser',payload:{open,sender:session?.user?.id||null}}).catch(()=>{});
+}
+async function openNeko(){
+ nekoMode=true;
+ const rb=$('roomBrowser');
+ rb.classList.add('neko');
+ browserCanControl=isRoomOwner();
+ rb.classList.toggle('no-control',!browserCanControl);
+ showBrowserMsg(isRoomOwner()?'Abriendo el navegador… la primera vez tarda unos segundos.':'Conectando con el navegador de la sala…');
+ try{
+  const {url}=await nekoApi('session',{name:myCard()?.name||''});
+  if(!browserOpen||!nekoMode)return;
+  const f=$('nekoFrame');
+  f.onload=()=>showBrowserMsg('');
+  f.src=url;f.classList.remove('hidden');
+  clearInterval(nekoBeat);
+  nekoBeat=setInterval(()=>{if(browserOpen)nekoApi('heartbeat').catch(()=>{})},30000);
+  nekoAnnounce(true);
+ }catch(e){showBrowserMsg(e.message)}
+}
+function closeNeko(){
+ if(!nekoMode)return;
+ nekoMode=false;clearInterval(nekoBeat);nekoBeat=null;
+ const f=$('nekoFrame');f.onload=null;f.src='about:blank';f.classList.add('hidden');
+ $('roomBrowser').classList.remove('neko');
+ nekoAnnounce(false);
+}
 function openRoomBrowser(){
  if(!room)return;
  $('roomBrowser').classList.remove('hidden');
  document.querySelector('#salas .room-screen')?.classList.add('browser-on');
  $('toggleBrowserBtn').classList.add('active');
  browserOpen=true;
+ if(nekoConfigured()){openNeko();return}
  if(!browserConfigured()){showBrowserMsg('El navegador remoto aún no está configurado en este servidor.');return}
  showBrowserMsg('Conectando…');
  connectRoomBrowser();
 }
 function closeRoomBrowser(){
+ closeNeko();
  browserOpen=false;bShown=false;browserMedia=null;$('browserPlayHere')?.classList.add('hidden');
  $('roomBrowser')?.classList.add('hidden');
  document.querySelector('#salas .room-screen')?.classList.remove('browser-on');
@@ -3396,6 +3450,16 @@ window.addEventListener('resize',syncBrowserViewport);
 if(window.ResizeObserver)new ResizeObserver(syncBrowserViewport).observe($('browserStage'));
 $('browserUrlInput').addEventListener('focus',e=>e.target.select());
 function sendBrowserMsg(payload){
+ if(nekoMode){
+  if(!isRoomOwner())return;
+  const t=payload.type;
+  if(t==='navigate')nekoCmd('navigate',{url:payload.url});
+  else if(t==='back'||t==='forward'||t==='reload')nekoCmd('key',{key:t});
+  else if(t==='text')nekoCmd('type',{text:payload.text});
+  else if(t==='keydown'&&payload.key==='Enter')nekoCmd('key',{key:'enter'});
+  else if(t==='keydown'&&payload.key==='Backspace')nekoCmd('key',{key:'backspace'});
+  return;
+ }
  if(browserWS&&browserWS.readyState===WebSocket.OPEN)browserWS.send(JSON.stringify(payload));
 }
 $('toggleBrowserBtn').onclick=()=>{browserOpen?closeRoomBrowser():openRoomBrowser()};

@@ -1,0 +1,36 @@
+# Apoloprimer · navegador de salas (neko + Brave). Lo arranca setup.sh.
+name: apolo-neko
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  orchestrator:
+    build: ./orchestrator
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      BIND: 127.0.0.1
+      PORT: "3000"
+      PUBLIC_IP: ${PUBLIC_IP}
+      PUBLIC_HOST: ${PUBLIC_HOST}
+      MAX_ROOMS: ${MAX_ROOMS:-1}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      NEKO_IMAGE: ${NEKO_IMAGE:-ghcr.io/m1k1o/neko/brave:latest}
+      NEKO_NETWORK: apolo-neko
+      CONF_DIR: ${CONF_DIR:-/opt/apoloprimer/neko}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}
