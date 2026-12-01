@@ -76,28 +76,36 @@ async function applyViewport(room, width, height) {
   room.viewport = { width: w, height: h };
   await room.page.setViewportSize(room.viewport);
   try { await room.cdp.send('Page.stopScreencast'); } catch {}
-  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: w, maxHeight: h, everyNthFrame: 1 });
+  await room.cdp.send('Page.startScreencast', { format: 'jpeg', quality: 55, maxWidth: w, maxHeight: h, everyNthFrame: 2 });
   broadcast(room, { type: 'state', url: room.page.url(), viewport: room.viewport });
 }
 
 async function createRoomBrowser(code) {
   const browser = await chromium.launch({
     headless: true,
-    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+    args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--mute-audio', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--disable-translate'],
   });
   const context = await browser.newContext({ viewport: VIEWPORT });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   const room = { browser, context, page, cdp, code, clients: new Map(), idleTimer: null, viewport: { ...VIEWPORT } };
   cdp.on('Page.screencastFrame', async ({ data, sessionId }) => {
-    broadcast(room, { type: 'frame', data });
+    sendFrame(room, data);
     try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
   });
   await cdp.send('Page.enable');
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 60, maxWidth: VIEWPORT.width, maxHeight: VIEWPORT.height, everyNthFrame: 1 });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 55, maxWidth: VIEWPORT.width, maxHeight: VIEWPORT.height, everyNthFrame: 2 });
   try { await page.goto(START_URL, { waitUntil: 'domcontentloaded', timeout: 15000 }); } catch {}
   rooms.set(code, room);
   return room;
+}
+
+// Los cuadros van como binario (sin base64) y se omiten si el cliente va atrasado.
+function sendFrame(room, b64) {
+  const buf = Buffer.from(b64, 'base64');
+  for (const ws of room.clients.keys()) {
+    if (ws.readyState === WebSocket.OPEN && ws.bufferedAmount < 262144) ws.send(buf, { binary: true });
+  }
 }
 
 function broadcast(room, msg) {

@@ -787,8 +787,6 @@ button:not(.secondary):hover::before{left:130%}
 #salas #leaveRoomBtn:active{transform:scale(.94)}
 #salas #toggleBrowserBtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:650;transition:background .25s,transform .25s var(--ease)}
 #salas #toggleBrowserBtn{margin-left:auto}
-#salas .room-screen.browser-on{height:min(74vh,640px);aspect-ratio:auto}
-#salas .room-screen.browser-on video{height:100%!important;max-height:none}
 #salas #toggleBrowserBtn.active{background:rgba(229,9,20,.22);color:#ffb3b8;border-color:rgba(255,80,90,.3)}
 #salas #toggleBrowserBtn:active{transform:scale(.94)}
 
@@ -802,22 +800,22 @@ button:not(.secondary):hover::before{left:130%}
 #salas .room-empty span{font-size:12px;color:var(--muted)}
 #salas .room-screen:has(video[src]:not([src=""])) .room-empty{opacity:0}
 
-#salas .room-browser{position:absolute;inset:1.5px;display:flex;flex-direction:column;border-radius:14.5px;overflow:hidden;background:#06060a}
-#salas .room-browser.hidden{display:none}
-#salas .browser-bar{display:flex;align-items:center;gap:6px;padding:6px;background:rgba(18,18,24,.92);border-bottom:1px solid rgba(255,255,255,.08)}
-#salas .browser-nav-btn{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff}
-#salas .browser-nav-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#salas #browserUrlInput{flex:1;min-width:0;height:30px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:12.5px}
-#salas #browserGoBtn{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:rgba(229,9,20,.85);border:none;color:#fff}
-#salas #browserGoBtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#salas .room-browser.no-control .browser-bar,#salas .room-browser.no-control .browser-type-row{display:none}
-#salas .browser-stage{position:relative;flex:1;min-height:0;background:#000;touch-action:none}
-#salas #browserFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
-#salas .browser-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--muted);background:rgba(6,6,10,.85)}
-#salas .browser-msg.hidden{display:none}
-#salas .browser-type-row{display:flex;gap:6px;padding:6px;background:rgba(18,18,24,.92);border-top:1px solid rgba(255,255,255,.08)}
-#salas #browserTypeInput{flex:1;min-width:0;height:30px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:12.5px}
-#salas #browserTypeSend,#salas #browserTypeBack{flex:none;height:30px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:12.5px}
+.room-browser{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;background:#06060a;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.room-browser.hidden{display:none}
+.room-browser .browser-bar{display:flex;align-items:center;gap:6px;padding:8px;background:#121218;border-bottom:1px solid rgba(255,255,255,.08)}
+.room-browser .browser-nav-btn,.room-browser #browserGoBtn,.room-browser #browserClose{display:grid;place-items:center;width:38px;height:38px;min-width:0;padding:0;margin:0;flex:none;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;line-height:0}
+.room-browser #browserGoBtn{background:rgba(229,9,20,.9);border:none}
+.room-browser .browser-nav-btn svg,.room-browser #browserGoBtn svg,.room-browser #browserClose svg{display:block;width:18px;height:18px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.room-browser #browserUrlInput{flex:1;min-width:0;height:38px;margin:0;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:16px}
+.room-browser.no-control .browser-bar>:not(#browserClose),.room-browser.no-control .browser-type-row{display:none}
+.room-browser.no-control .browser-bar{justify-content:flex-end}
+.room-browser .browser-stage{position:relative;flex:1;min-height:0;background:#000;touch-action:none;overflow:hidden}
+.room-browser #browserFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.room-browser .browser-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--muted);background:rgba(6,6,10,.85)}
+.room-browser .browser-msg.hidden{display:none}
+.room-browser .browser-type-row{display:flex;gap:6px;padding:8px;background:#121218;border-top:1px solid rgba(255,255,255,.08)}
+.room-browser #browserTypeInput{flex:1;min-width:0;height:38px;margin:0;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:16px}
+.room-browser #browserTypeSend,.room-browser #browserTypeBack{flex:none;height:38px;margin:0;padding:0 14px;border-radius:11px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:14px}
 
 #salas #syncStatus{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:12.5px}
 #salas #syncStatus::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#2ecc71;animation:greenPulse 2s infinite}
@@ -1060,14 +1058,15 @@ body.is-guest .guest-only{display:flex}
     <div class="room-empty" aria-hidden="true"><div class="room-empty-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></div><b id="roomEmptyTitle">Elige una película</b><span id="roomEmptyText">Todos en la sala la verán sincronizada</span></div>
     <div class="room-browser hidden" id="roomBrowser">
      <div class="browser-bar">
+      <button type="button" id="browserClose" aria-label="Cerrar navegador"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <button type="button" class="browser-nav-btn" id="browserBack" aria-label="Atrás"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
       <button type="button" class="browser-nav-btn" id="browserForward" aria-label="Adelante"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
       <button type="button" class="browser-nav-btn" id="browserReload" aria-label="Recargar"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button>
-      <input id="browserUrlInput" placeholder="Buscar o escribir una dirección…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input id="browserUrlInput" type="text" inputmode="url" enterkeyhint="go" placeholder="Buscar con Brave o escribir una dirección" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       <button type="button" id="browserGoBtn" aria-label="Ir"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
      </div>
      <div class="browser-stage" id="browserStage">
-      <img id="browserFrame" alt="Navegación en vivo de la sala" draggable="false">
+      <canvas id="browserFrame" aria-label="Navegación en vivo de la sala"></canvas>
       <div class="browser-msg hidden" id="browserMsg"></div>
      </div>
      <div class="browser-type-row" id="browserTypeRow">
@@ -3275,19 +3274,20 @@ $('leaveRoomBtn').onclick=async()=>{
 function browserConfigured(){return !APOLO_BROWSER_WS.includes('PEGA_AQUI')}
 function openRoomBrowser(){
  if(!room)return;
+ document.body.appendChild($('roomBrowser'));
  $('roomBrowser').classList.remove('hidden');
+ document.body.style.overflow='hidden';
  $('toggleBrowserBtn').classList.add('active');
- document.querySelector('#salas .room-screen')?.classList.add('browser-on');
  browserOpen=true;
  if(!browserConfigured()){showBrowserMsg('El navegador remoto aún no está configurado en este servidor.');return}
  showBrowserMsg('Conectando…');
  connectRoomBrowser();
 }
 function closeRoomBrowser(){
- browserOpen=false;
+ browserOpen=false;bShown=false;
  $('roomBrowser')?.classList.add('hidden');
+ document.body.style.overflow='';
  $('toggleBrowserBtn')?.classList.remove('active');
- document.querySelector('#salas .room-screen')?.classList.remove('browser-on');
  if(browserWS){try{browserWS.close()}catch{}browserWS=null}
 }
 function showBrowserMsg(text){
@@ -3300,6 +3300,7 @@ async function connectRoomBrowser(){
  if(browserWS){try{browserWS.close()}catch{}}
  const wsUrl=APOLO_BROWSER_WS.replace(/^http/,'ws').replace(/\/+$/,'')+'/ws';
  const ws=new WebSocket(wsUrl);
+ ws.binaryType='arraybuffer';
  browserWS=ws;
  ws.onopen=async()=>{
   const token=await freshToken();
@@ -3307,18 +3308,16 @@ async function connectRoomBrowser(){
   ws.send(JSON.stringify({type:'auth',room:room.code,token}));
  };
  ws.onmessage=ev=>{
+  if(ev.data instanceof ArrayBuffer){drawBrowserFrame(ev.data);return}
   let msg;try{msg=JSON.parse(ev.data)}catch{return}
-  if(msg.type==='frame'){
-   showBrowserMsg('');
-   $('browserFrame').src='data:image/jpeg;base64,'+msg.data;
-  }else if(msg.type==='state'){
+  if(msg.type==='state'){
    if(typeof msg.canControl==='boolean'){
     browserCanControl=msg.canControl;
     $('roomBrowser').classList.toggle('no-control',!browserCanControl);
     if(browserCanControl)syncBrowserViewport();
    }
    if(msg.viewport&&msg.viewport.width)browserVP=msg.viewport;
-   if(msg.url && document.activeElement!==$('browserUrlInput'))$('browserUrlInput').value=msg.url;
+   if(msg.url && document.activeElement!==$('browserUrlInput'))$('browserUrlInput').value=browserDisplayUrl(msg.url);
   }else if(msg.type==='denied'){
    showBrowserMsg(msg.reason||'Esa acción no está permitida.');
    setTimeout(()=>showBrowserMsg(''),2500);
@@ -3328,6 +3327,39 @@ async function connectRoomBrowser(){
  };
  ws.onclose=()=>{if(browserWS===ws)browserWS=null;if(browserOpen)showBrowserMsg('Se perdió la conexión con el navegador.')};
  ws.onerror=()=>{};
+}
+function browserDisplayUrl(u){
+ try{const x=new URL(u);
+  if(x.hostname==='search.brave.com'&&x.searchParams.get('q'))return x.searchParams.get('q');
+  if(x.hostname==='search.brave.com')return '';
+  return (x.hostname+x.pathname+x.search).replace(/\/$/,'');
+ }catch{return u}
+}
+let bBusy=false,bPending=null,bShown=false;
+function drawBrowserFrame(buf){
+ bPending=buf;
+ if(bBusy)return;
+ bBusy=true;
+ requestAnimationFrame(async()=>{
+  const b=bPending;bPending=null;
+  try{
+   if(!document.hidden&&b){
+    const bmp=await createImageBitmap(new Blob([b],{type:'image/jpeg'}));
+    const c=$('browserFrame');
+    if(c.width!==bmp.width||c.height!==bmp.height){c.width=bmp.width;c.height=bmp.height}
+    c.getContext('2d',{alpha:false}).drawImage(bmp,0,0);
+    bmp.close();
+    if(!bShown){bShown=true;showBrowserMsg('')}
+   }
+  }catch{}
+  bBusy=false;
+  if(bPending)drawBrowserFrame(bPending);
+ });
+}
+let wAccX=0,wAccY=0,wTimer=null;
+function queueWheel(dx,dy){
+ wAccX+=dx;wAccY+=dy;
+ if(!wTimer)wTimer=setTimeout(()=>{sendBrowserMsg({type:'wheel',dx:wAccX,dy:wAccY});wAccX=wAccY=0;wTimer=null},40);
 }
 function syncBrowserViewport(){
  clearTimeout(browserVPTimer);
@@ -3339,12 +3371,15 @@ function syncBrowserViewport(){
  },250);
 }
 window.addEventListener('resize',syncBrowserViewport);
+if(window.ResizeObserver)new ResizeObserver(syncBrowserViewport).observe($('browserStage'));
+$('browserClose').onclick=()=>closeRoomBrowser();
+$('browserUrlInput').addEventListener('focus',e=>e.target.select());
 function sendBrowserMsg(payload){
  if(browserWS&&browserWS.readyState===WebSocket.OPEN)browserWS.send(JSON.stringify(payload));
 }
 $('toggleBrowserBtn').onclick=()=>{browserOpen?closeRoomBrowser():openRoomBrowser()};
-$('browserGoBtn').onclick=()=>sendBrowserMsg({type:'navigate',url:$('browserUrlInput').value});
-$('browserUrlInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendBrowserMsg({type:'navigate',url:$('browserUrlInput').value})}});
+$('browserGoBtn').onclick=()=>{sendBrowserMsg({type:'navigate',url:$('browserUrlInput').value});$('browserUrlInput').blur()};
+$('browserUrlInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendBrowserMsg({type:'navigate',url:$('browserUrlInput').value});e.target.blur()}});
 $('browserBack').onclick=()=>sendBrowserMsg({type:'back'});
 $('browserForward').onclick=()=>sendBrowserMsg({type:'forward'});
 $('browserReload').onclick=()=>sendBrowserMsg({type:'reload'});
@@ -3370,7 +3405,7 @@ $('browserTypeBack').onclick=()=>{sendBrowserMsg({type:'keydown',key:'Backspace'
   if(!drag||!browserCanControl)return;
   const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;
   drag.lastX=e.clientX;drag.lastY=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
-  if(drag.moved>6)sendBrowserMsg({type:'wheel',dx:-dx*1.5,dy:-dy*1.5});
+  if(drag.moved>6)queueWheel(-dx*1.5,-dy*1.5);
  });
  stage.addEventListener('pointerup',e=>{
   if(!drag||!browserCanControl){drag=null;return}
