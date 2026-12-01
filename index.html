@@ -814,6 +814,9 @@ button:not(.secondary):hover::before{left:130%}
 .room-browser #browserFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 .room-browser .browser-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:13px;color:var(--muted);background:rgba(6,6,10,.85)}
 .room-browser .browser-msg.hidden{display:none}
+#salas .room-screen.browser-on{animation:none;box-shadow:none}
+.room-browser #browserPlayHere{position:absolute;left:50%;bottom:12px;translate:-50% 0;z-index:3;display:inline-flex;align-items:center;gap:8px;height:44px;margin:0;padding:0 18px;border-radius:999px;border:none;background:#e50914;color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.55);white-space:nowrap}
+.room-browser #browserPlayHere.hidden,.room-browser.no-control #browserPlayHere{display:none}
 .room-browser .browser-type-row{display:flex;gap:6px;padding:8px;background:#121218;border-top:1px solid rgba(255,255,255,.08)}
 .room-browser #browserTypeInput{flex:1;min-width:0;height:38px;margin:0;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:16px}
 .room-browser #browserTypeSend,.room-browser #browserTypeBack{flex:none;height:38px;margin:0;padding:0 14px;border-radius:11px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:14px}
@@ -1068,6 +1071,7 @@ body.is-guest .guest-only{display:flex}
      <div class="browser-stage" id="browserStage">
       <canvas id="browserFrame" aria-label="Navegación en vivo de la sala"></canvas>
       <div class="browser-msg hidden" id="browserMsg"></div>
+      <button type="button" class="hidden" id="browserPlayHere">▶ Ver en el reproductor</button>
      </div>
      <div class="browser-type-row" id="browserTypeRow">
       <input id="browserTypeInput" placeholder="Escribir en la página…" autocomplete="off">
@@ -3283,7 +3287,7 @@ function openRoomBrowser(){
  connectRoomBrowser();
 }
 function closeRoomBrowser(){
- browserOpen=false;bShown=false;
+ browserOpen=false;bShown=false;browserMedia=null;$('browserPlayHere')?.classList.add('hidden');
  $('roomBrowser')?.classList.add('hidden');
  document.querySelector('#salas .room-screen')?.classList.remove('browser-on');
  $('toggleBrowserBtn')?.classList.remove('active');
@@ -3317,6 +3321,9 @@ async function connectRoomBrowser(){
    }
    if(msg.viewport&&msg.viewport.width)browserVP=msg.viewport;
    if(msg.url && document.activeElement!==$('browserUrlInput'))$('browserUrlInput').value=browserDisplayUrl(msg.url);
+  }else if(msg.type==='media'){
+   browserMedia=msg.url||null;
+   $('browserPlayHere').classList.toggle('hidden',!browserMedia);
   }else if(msg.type==='denied'){
    showBrowserMsg(msg.reason||'Esa acción no está permitida.');
    setTimeout(()=>showBrowserMsg(''),2500);
@@ -3334,7 +3341,21 @@ function browserDisplayUrl(u){
   return (x.hostname+x.pathname+x.search).replace(/\/$/,'');
  }catch{return u}
 }
-let bBusy=false,bPending=null,bShown=false;
+let bBusy=false,bPending=null,bShown=false,browserMedia=null;
+/* Lleva el video encontrado en el navegador al reproductor de la sala (para todos). */
+function playRoomUrl(url){
+ if(!room||!isRoomOwner()||!/^https:\/\//i.test(url||''))return;
+ closeRoomBrowser();
+ $('roomMovie').value='';
+ const v=useMedia($('roomPlayer'),url);
+ v.pause();v.src=url;v.dataset.url=url;v.load();
+ openRoomCinema();
+ solo.play().catch(()=>playerSay('Pulsa reproducir para comenzar.'));
+ applyControl({action:'play',time:0,video_url:url,movie_id:null});
+ updateRoomPickUI();
+}
+$('browserPlayHere').onclick=e=>{e.stopPropagation();if(browserMedia)playRoomUrl(browserMedia)};
+$('browserPlayHere').addEventListener('pointerdown',e=>e.stopPropagation());
 function drawBrowserFrame(buf){
  bPending=buf;
  if(bBusy)return;
@@ -3389,30 +3410,51 @@ $('browserTypeSend').onclick=()=>{
  sendBrowserMsg({type:'keydown',key:'Enter'});sendBrowserMsg({type:'keyup',key:'Enter'});
 };
 $('browserTypeBack').onclick=()=>{sendBrowserMsg({type:'keydown',key:'Backspace'});sendBrowserMsg({type:'keyup',key:'Backspace'})};
-/* Toque = clic; arrastre = scroll. Coordenadas escaladas al viewport real
-   del navegador remoto (1280x720 por defecto en el servidor). */
+/* Táctil real: el dedo se reenvía al navegador remoto como toques nativos
+   (tocar, arrastrar, mantener). Al soltar con velocidad sigue con inercia. */
 (function(){
- const stage=$('browserStage'),img=$('browserFrame');
- let drag=null;
- const toViewport=e=>{
-  const r=img.getBoundingClientRect();
-  const vw=browserVP.width,vh=browserVP.height;
-  const x=((e.clientX-r.left)/r.width)*vw, y=((e.clientY-r.top)/r.height)*vh;
-  return {x:Math.max(0,Math.min(vw,x)),y:Math.max(0,Math.min(vh,y))};
+ const stage=$('browserStage'),cv=$('browserFrame');
+ let active=false,pend=null,raf=0,last=null,vx=0,vy=0,inertia=0;
+ const pos=e=>{
+  const r=cv.getBoundingClientRect(),vw=browserVP.width,vh=browserVP.height;
+  const sc=Math.min(r.width/vw,r.height/vh)||1,ox=(r.width-vw*sc)/2,oy=(r.height-vh*sc)/2;
+  return {x:Math.max(0,Math.min(vw,(e.clientX-r.left-ox)/sc)),y:Math.max(0,Math.min(vh,(e.clientY-r.top-oy)/sc)),sc};
  };
- stage.addEventListener('pointerdown',e=>{if(!browserCanControl)return;drag={lastX:e.clientX,lastY:e.clientY,moved:0,startEvent:e}});
+ const flush=()=>{raf=0;if(pend&&active){sendBrowserMsg({type:'touch',phase:'move',x:pend.x,y:pend.y});pend=null}};
+ stage.addEventListener('pointerdown',e=>{
+  if(!browserCanControl||e.target.id==='browserPlayHere')return;
+  e.preventDefault();cancelAnimationFrame(inertia);inertia=0;
+  try{stage.setPointerCapture(e.pointerId)}catch{}
+  const p=pos(e);active=true;vx=vy=0;last={x:p.x,y:p.y,t:performance.now()};
+  sendBrowserMsg({type:'touch',phase:'start',x:p.x,y:p.y});
+ });
  stage.addEventListener('pointermove',e=>{
-  if(!drag||!browserCanControl)return;
-  const dx=e.clientX-drag.lastX,dy=e.clientY-drag.lastY;
-  drag.lastX=e.clientX;drag.lastY=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
-  if(drag.moved>6)queueWheel(-dx*1.5,-dy*1.5);
+  if(!active)return;
+  const p=pos(e),t=performance.now(),dt=Math.max(1,t-last.t);
+  vx=vx*.6+((p.x-last.x)/dt)*.4;vy=vy*.6+((p.y-last.y)/dt)*.4;
+  last={x:p.x,y:p.y,t};pend=p;
+  if(!raf)raf=requestAnimationFrame(flush);
  });
- stage.addEventListener('pointerup',e=>{
-  if(!drag||!browserCanControl){drag=null;return}
-  if(drag.moved<=6){const p=toViewport(e);sendBrowserMsg({type:'click',x:Math.round(p.x),y:Math.round(p.y)})}
-  drag=null;
- });
- stage.addEventListener('pointercancel',()=>{drag=null});
+ const end=e=>{
+  if(!active)return;
+  if(pend){sendBrowserMsg({type:'touch',phase:'move',x:pend.x,y:pend.y});pend=null}
+  active=false;sendBrowserMsg({type:'touch',phase:'end'});
+  if(e.type==='pointerup'&&performance.now()-last.t<80&&Math.hypot(vx,vy)>.35){
+   let ix=-vx*16,iy=-vy*16;
+   const step=()=>{
+    ix*=.95;iy*=.95;
+    if(Math.hypot(ix,iy)<.6||!browserOpen){inertia=0;return}
+    sendBrowserMsg({type:'wheel',dx:ix,dy:iy});
+    inertia=requestAnimationFrame(step);
+   };
+   inertia=requestAnimationFrame(step);
+  }
+ };
+ stage.addEventListener('pointerup',end);
+ stage.addEventListener('pointercancel',end);
+ stage.addEventListener('wheel',e=>{if(!browserCanControl)return;e.preventDefault();queueWheel(e.deltaX,e.deltaY)},{passive:false});
+ stage.addEventListener('click',e=>e.stopPropagation());
+ stage.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 
 /* Intro: solo la primera vez en la sesión. */

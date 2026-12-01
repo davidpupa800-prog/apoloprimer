@@ -87,13 +87,32 @@ async function createRoomBrowser(code) {
     headless: true,
     args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu', '--disable-smooth-scrolling', '--mute-audio', '--disable-extensions', '--disable-background-networking', '--disable-sync', '--disable-translate'],
   });
-  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: DPR });
+  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: DPR, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   const room = { browser, context, page, cdp, code, clients: new Map(), idleTimer: null, viewport: { ...VIEWPORT } };
   cdp.on('Page.screencastFrame', async ({ data, sessionId }) => {
     sendFrame(room, data);
     try { await cdp.send('Page.screencastFrameAck', { sessionId }); } catch {}
+  });
+  // Detecta videos directos (mp4/webm/HLS) para ofrecerlos en el reproductor de la sala.
+  page.on('response', resp => {
+    try {
+      const url = resp.url();
+      if (!/^https:\/\//i.test(url) || url.length > 2000) return;
+      const ct = String(resp.headers()['content-type'] || '').toLowerCase();
+      const isMedia = /^video\//.test(ct) || ct.includes('mpegurl') || /\.(mp4|webm|m3u8)(\?|$)/i.test(url);
+      if (!isMedia || /\.(ts|m4s)(\?|$)/i.test(url) || ct.includes('mp2t')) return;
+      if (room.media === url || (room.media && /\.m3u8/i.test(room.media) && /\.m3u8/i.test(url))) return;
+      room.media = url;
+      broadcast(room, { type: 'media', url });
+    } catch {}
+  });
+  page.on('framenavigated', frame => {
+    if (frame !== page.mainFrame()) return;
+    room.media = null;
+    broadcast(room, { type: 'media', url: null });
+    broadcast(room, { type: 'state', url: page.url() });
   });
   await cdp.send('Page.enable');
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 65, maxWidth: Math.round(VIEWPORT.width * DPR), maxHeight: Math.round(VIEWPORT.height * DPR), everyNthFrame: 1 });
@@ -147,6 +166,7 @@ function scheduleIdleClose(room) {
 
 function sendState(ws, room, isOwner) {
   ws.send(JSON.stringify({ type: 'state', url: room.page.url(), canControl: isOwner, viewport: room.viewport }));
+  if (room.media) ws.send(JSON.stringify({ type: 'media', url: room.media }));
 }
 
 async function handleControl(room, isOwner, msg) {
@@ -166,6 +186,12 @@ async function handleControl(room, isOwner, msg) {
       case 'reload': await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {}); break;
       case 'viewport': await applyViewport(room, msg.width, msg.height); break;
       case 'click': await page.mouse.click(Number(msg.x) || 0, Number(msg.y) || 0); break;
+      case 'touch': {
+        const t = msg.phase === 'start' ? 'touchStart' : msg.phase === 'move' ? 'touchMove' : 'touchEnd';
+        const pts = t === 'touchEnd' ? [] : [{ x: Math.round(Number(msg.x) || 0), y: Math.round(Number(msg.y) || 0) }];
+        room.cdp.send('Input.dispatchTouchEvent', { type: t, touchPoints: pts }).catch(() => {});
+        break;
+      }
       case 'wheel': {
         const vp = room.viewport || VIEWPORT;
         room.cdp.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(vp.width / 2), y: Math.round(vp.height / 2), deltaX: Number(msg.dx) || 0, deltaY: Number(msg.dy) || 0 }).catch(() => {});
