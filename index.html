@@ -3675,31 +3675,62 @@ async function loadLegalMovies(reset=false){
 
 /* APOLO CINE: búsqueda de metadatos + catálogos gratuitos oficiales. */
 let cineSearchToken=0;
-const cineProviders=[
- {name:'Tubi',detail:'Películas y series gratis con anuncios',url:q=>'https://tubitv.com/search/'+encodeURIComponent(q)},
- {name:'Pluto TV',detail:'Canales y películas gratis con anuncios',url:()=> 'https://pluto.tv/us'},
- {name:'Plex',detail:'Películas gratuitas y canales con anuncios',url:q=>'https://watch.plex.tv/search?q='+encodeURIComponent(q)},
- {name:'The Roku Channel',detail:'Películas gratuitas con anuncios',url:()=> 'https://therokuchannel.roku.com/'},
- {name:'Kanopy',detail:'Streaming gratuito con biblioteca participante',url:q=>'https://www.kanopy.com/en/search?query='+encodeURIComponent(q)},
- {name:'JustWatch',detail:'Compara dónde ver el título y filtra opciones gratuitas',url:q=>'https://www.justwatch.com/us/search?q='+encodeURIComponent(q)}
-];
-function renderCineProviders(query=''){
+/* APOLO CINE mantiene al espectador dentro de la aplicación.
+   Solo ofrece reproducción integrada para archivos con licencia abierta verificada. */
+function renderCineProviders(){
  const box=$('cineProviderGrid');if(!box)return;box.replaceChildren();
- cineProviders.forEach(p=>{const a=document.createElement('a');a.className='cine-provider';a.href=p.url(query);a.target='_blank';a.rel='noopener noreferrer';const b=document.createElement('b');b.textContent=p.name;const small=document.createElement('small');small.textContent=p.detail;a.append(b,small);box.append(a)});
+ const note=document.createElement('p');note.className='muted small';
+ note.textContent='Las películas reproducibles aparecerán aquí y se abrirán en el reproductor de Apoloprimer. No se mostrarán botones que te envíen a otras páginas.';
+ box.append(note);
 }
-function renderCineSources(name){
+async function renderCineSources(name){
  const box=$('cineSourcesDetails');if(!box)return;box.replaceChildren();
  const panel=document.createElement('section');panel.className='cine-sources-panel';
- const h=document.createElement('h3');h.textContent='Buscar “'+name+'” en plataformas gratuitas';
- const note=document.createElement('p');note.className='muted small';note.textContent='Estos enlaces abren catálogos oficiales para comprobar si el título está disponible gratis en tu región. No se afirma disponibilidad hasta que el proveedor la confirme.';
- const grid=document.createElement('div');grid.className='cine-provider-grid';
- cineProviders.forEach(p=>{const a=document.createElement('a');a.className='cine-provider';a.href=p.url(name);a.target='_blank';a.rel='noopener noreferrer';const b=document.createElement('b');b.textContent=p.name;const d=document.createElement('small');d.textContent=p.detail;a.append(b,d);grid.append(a)});
- panel.append(h,note,grid);box.append(panel);
+ const h=document.createElement('h3');h.textContent='Reproducción dentro de Apolo';
+ const note=document.createElement('p');note.className='muted small';note.textContent='Buscando una copia con video y licencia abierta que pueda reproducirse legalmente dentro de Apolo…';
+ const results=document.createElement('div');results.className='movie-rail';
+ panel.append(h,note,results);box.append(panel);
+ try{
+  const query='mediatype:movies AND '+legalMovieLicenseQuery+' AND title:('+String(name).replace(/[+\\-!(){}\\[\\]^"~*?:\\\\/]/g,' ').trim()+')';
+  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=licenseurl&rows=30&page=1&sort[]=downloads+desc&output=json';
+  const response=await fetch(url,{headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json(),docs=data?.response?.docs||[];
+  const checked=await mapLimit(docs.filter(x=>x.identifier),5,async item=>{
+   try{
+    const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(item.identifier));
+    if(!r.ok)return null;
+    const record=await r.json(),meta=record?.metadata||{},files=record?.files||[];
+    const license=String(meta.licenseurl||item.licenseurl||'').toLowerCase();
+    const allowed=license.includes('publicdomain/mark/1.0')||license.includes('publicdomain/zero/1.0')||license.includes('/licenses/by/4.0')||license.includes('/licenses/by-sa/4.0');
+    const video=files.some(file=>/\\.(mp4|m4v|webm|ogv|mov)$/i.test(file.name||'')&&Number(file.size||0)>0);
+    return allowed&&video?{...item,title:meta.title||item.title,year:meta.year||item.year,licenseurl:license}:null;
+   }catch{return null}
+  });
+  const playable=checked.filter(Boolean);
+  playable.forEach((item,i)=>{
+   const card=document.createElement('article');card.className='movie';card.style.setProperty('--i',i);
+   const poster=document.createElement('div');poster.className='poster';poster.style.backgroundImage='url("https://archive.org/services/img/'+encodeURIComponent(item.identifier)+'")';poster.style.backgroundSize='cover';poster.style.backgroundPosition='center';
+   const info=document.createElement('div');info.className='movie-info';
+   const title=document.createElement('b');title.textContent=item.title||name;
+   const meta=document.createElement('small');meta.textContent=[item.year||'',legalLicenseLabel(item.licenseurl)].filter(Boolean).join(' · ');
+   const play=document.createElement('button');play.type='button';play.textContent='▶ Reproducir en Apolo';
+   const movie={...item,identifier:item.identifier,title:item.title||name};
+   play.onclick=()=>openLegalMovie(movie);card.onclick=()=>openLegalMovie(movie);
+   info.append(title,meta,play);card.append(poster,info);results.append(card);
+  });
+  note.textContent=playable.length
+   ?'Encontramos '+playable.length+' versión(es) con video y licencia abierta verificada. Pulsa Reproducir en Apolo.'
+   :'No encontramos una versión que podamos reproducir legalmente dentro de Apolo. No abriremos páginas externas ni mostraremos enlaces de salida.';
+ }catch(error){
+  note.textContent='No se pudo comprobar el catálogo ahora. Inténtalo de nuevo más tarde; Apolo no te redirigirá a otro sitio.';
+  console.error('APOLO CINE interno:',error);
+ }
 }
 async function searchApoloCine(){
  const input=$('cineSearchInput'),status=$('cineSearchStatus'),box=$('cineSearchResults');
  const query=(input?.value||'').trim();if(!query){status.textContent='Escribe el nombre de una película o serie.';input?.focus();return}
- const token=++cineSearchToken;box.replaceChildren();$('cineSourcesDetails').replaceChildren();status.textContent='Buscando películas y series…';renderCineProviders(query);
+ const token=++cineSearchToken;box.replaceChildren();$('cineSourcesDetails').replaceChildren();status.textContent='Buscando películas y series…';renderCineProviders();
  try{
   const groups=await Promise.all(['movie','series'].map(async type=>{
    const response=await fetch(API_META+'/search?q='+encodeURIComponent(query)+'&type='+type);if(!response.ok)return [];
@@ -3715,12 +3746,12 @@ async function searchApoloCine(){
    if(image)poster.style.backgroundImage=cssUrl(image);else poster.textContent='APOLO CINE';
    const info=document.createElement('div');info.className='movie-info';const name=document.createElement('b');name.className='movie-card-title';name.textContent=title;
    const meta=document.createElement('small');meta.textContent=[year,item._apoloType==='series'?'Serie':'Película'].filter(Boolean).join(' · ');
-   const action=document.createElement('button');action.type='button';action.className='secondary';action.textContent='Buscar dónde verla gratis';
+   const action=document.createElement('button');action.type='button';action.className='secondary';action.textContent='Ver disponibilidad dentro de Apolo';
    const open=()=>{renderCineSources(title);$('cineSourcesDetails').scrollIntoView({behavior:'smooth',block:'nearest'})};
    action.onclick=e=>{e.stopPropagation();open()};card.onclick=open;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
    info.append(name,meta,action);card.append(poster,info);box.append(card);
   });
-  status.textContent=results.length?'Encontramos '+results.length+' fichas. Elige una para buscarla en catálogos gratuitos oficiales.':'No encontramos ese título. Prueba el nombre original o una búsqueda más corta.';
+  status.textContent=results.length?'Encontramos '+results.length+' fichas. Elige una para comprobar si hay una versión reproducible dentro de Apolo.':'No encontramos ese título. Prueba el nombre original o una búsqueda más corta.';
  }catch(error){if(token!==cineSearchToken)return;status.textContent='No se pudo consultar el catálogo externo. Inténtalo de nuevo más tarde.';console.error('APOLO CINE:',error)}
 }
 $('cineSearchBtn').addEventListener('click',searchApoloCine);
