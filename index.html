@@ -1714,7 +1714,7 @@ function renderAuthorizedSources(item,name){
 async function showExternalSeries(item,name){
  const status=$('globalSearchStatus'),detailBox=$('externalSeriesDetails');if(!detailBox)return;
  detailBox.innerHTML='<p class="muted small">Cargando temporadas y episodios…</p>';
- const imdbId=String(item.imdb_id||item.imdbId||item.id||'').match(/tt\d{7,10}/i)?.[0]||(/solo\s*leveling/i.test(name)?'tt21209876':'');
+ const imdbId=String(item.imdb_id||item.imdbId||item.id||'').match(/tt\\d{7,10}/i)?.[0]||(/solo\\s*leveling/i.test(name)?'tt21209876':'');
  if(!imdbId){detailBox.innerHTML='<p class="muted small">Esta ficha no incluye un identificador para consultar sus episodios.</p>';return}
  try{
   const response=await fetch(API_META+'/meta/series/'+encodeURIComponent(imdbId)+'?enrich=0');
@@ -1722,25 +1722,38 @@ async function showExternalSeries(item,name){
   const payload=await response.json(),meta=payload.meta||payload.result||payload;
   const videos=Array.isArray(meta.videos)?meta.videos:[];
   if(!videos.length){detailBox.innerHTML='<p class="muted small">El catálogo encontró la serie, pero no devolvió la lista de episodios.</p>';return}
-  const seasons=[...new Set(videos.map(v=>Number(v.season)||1))].sort((a,b)=>a-b);
+  const seasonOf=v=>Number(v.season??v.season_number??v.seasonNumber)||1;
+  const episodeOf=v=>Number(v.episode??v.episode_number??v.episodeNumber??v.number)||0;
+  const seasons=[...new Set(videos.map(seasonOf))].sort((a,b)=>a-b);
   detailBox.innerHTML='';
   const heading=document.createElement('h3');heading.textContent=meta.name||meta.title||name;detailBox.append(heading);
   seasons.forEach(season=>{
    const group=document.createElement('section');group.className='panel';
    const h=document.createElement('h4');h.textContent='Temporada '+season;group.append(h);
-   videos.filter(v=>(Number(v.season)||1)===season).sort((a,b)=>(Number(a.episode)||Number(a.number)||0)-(Number(b.episode)||Number(b.number)||0)).forEach(v=>{
-    const number=Number(v.episode)||Number(v.number)||0;
+   const episodes=videos.filter(v=>seasonOf(v)===season).sort((a,b)=>episodeOf(a)-episodeOf(b));
+   const counts=episodes.reduce((map,v)=>{const n=episodeOf(v);if(n)map[n]=(map[n]||0)+1;return map},{});
+   const hasDuplicateNumbers=Object.values(counts).some(count=>count>1);
+   episodes.forEach((v,index)=>{
+    const rawNumber=episodeOf(v);
+    const number=hasDuplicateNumbers?index+1:(rawNumber||index+1);
+    const title=v.name||v.title||v.episodeName||v.episode_name||'Episodio '+number;
     const row=document.createElement('div');row.className='settings-row';
-    const label=document.createElement('span');label.textContent='E'+String(number||'—').padStart(2,'0')+' · '+(v.name||v.title||v.episodeName||'Episodio');
+    row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)';
+    const label=document.createElement('span');label.style.cssText='min-width:0;flex:1;line-height:1.45;overflow-wrap:anywhere';
+    label.textContent='E'+String(number).padStart(2,'0')+' · '+title;
     const match=movies.find(m=>m.media_type==='series_episode'&&Number(m.season_number)===season&&Number(m.episode_number)===number&&searchNormalize(m.series_title||m.title).includes(searchNormalize(name)));
-    const action=document.createElement('button');action.type='button';action.className='secondary';action.textContent=match?'Reproducir':'No cargado';
-    action.disabled=!match;
-    if(match)action.onclick=()=>openMovie(match);
-    row.append(label,action);group.append(row);
+    if(match){
+     const action=document.createElement('button');action.type='button';action.className='secondary';action.textContent='Reproducir';action.style.cssText='flex:none;min-width:108px;white-space:nowrap';
+     action.onclick=()=>openMovie(match);row.append(label,action);
+    }else{
+     const badge=document.createElement('span');badge.textContent='No está en tu biblioteca';badge.style.cssText='flex:none;max-width:138px;text-align:center;font-size:11px;line-height:1.25;font-weight:650;color:#a8a8b5;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:9px 11px';
+     row.append(label,badge);
+    }
+    group.append(row);
    });
    detailBox.append(group);
   });
-  if(status)status.textContent='Guía de episodios cargada. Solo se pueden reproducir los episodios que hayas subido a tu biblioteca.';
+  if(status)status.textContent='Episodios ordenados. La ficha muestra la guía; solo se reproducen los episodios guardados en tu biblioteca.';
  }catch(error){
   detailBox.innerHTML='';
   const p=document.createElement('p');p.className='muted small';p.textContent=error.message||'No se pudo cargar la guía de episodios.';detailBox.append(p);
