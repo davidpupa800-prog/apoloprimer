@@ -277,7 +277,7 @@ body[data-screen="home"] main{padding-top:0}
 /* ---------- Navegación inferior (móvil) ---------- */
 .bottom-nav{display:none}
 @media(max-width:760px){
-  .bottom-nav{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(7,1fr);padding:7px 4px;border-radius:28px;background:rgba(18,18,24,.82);border:1px solid var(--line-2);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 18px 40px -12px #000;animation:rise .8s .3s var(--ease) both}
+  .bottom-nav{position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(8,1fr);padding:7px 4px;border-radius:28px;background:rgba(18,18,24,.82);border:1px solid var(--line-2);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 18px 40px -12px #000;animation:rise .8s .3s var(--ease) both}
   .bottom-nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;min-width:0;font-size:10.5px;font-weight:600;color:var(--muted);transition:color .3s}
   .bottom-nav button b{font-weight:600;white-space:nowrap}
   .bottom-nav button::before{content:"";position:absolute;inset:2px 3px;z-index:-1;border-radius:20px;background:rgba(229,9,20,.18);opacity:0;transform:scale(.7);transition:opacity .35s,transform .45s var(--ease)}
@@ -605,6 +605,31 @@ footer{padding:34px var(--gutter);border-top:1px solid var(--line);text-align:ce
 
 /* ---------- Noscript ---------- */
 #apoloNoJs{position:fixed;z-index:10001;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;padding:14px 20px;border-radius:14px;font-size:14px;color:#fff;background:#241016;border:1px solid rgba(255,80,90,.4);box-shadow:0 20px 50px -20px #000;text-align:center}
+
+/* APOLO CINE: buscador de fuentes gratuitas autorizadas */
+.apolo-cine{padding-top:calc(var(--head) + 30px);min-height:70vh}
+.cine-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,54px);border:1px solid rgba(255,255,255,.1);border-radius:26px;background:radial-gradient(80% 130% at 100% 0,rgba(229,9,20,.26),transparent 62%),linear-gradient(135deg,#191920,#0c0c11 70%);box-shadow:var(--shadow);margin-bottom:34px}
+.cine-hero:after{content:"";position:absolute;right:-45px;top:-100px;width:290px;height:290px;border:1px solid rgba(255,255,255,.06);border-radius:50%;box-shadow:0 0 0 35px rgba(255,255,255,.018),0 0 0 75px rgba(255,255,255,.012);pointer-events:none}
+.cine-kicker{font-size:10px;font-weight:800;letter-spacing:.2em;color:#ff737b}
+.cine-hero h1{font-size:clamp(34px,7vw,66px);margin:12px 0}.cine-hero h1 span{color:var(--brand-hi)}
+.cine-hero>p{max-width:680px;color:#c2c2cc}
+.cine-search{display:flex;gap:10px;max-width:760px;margin:20px 0 8px;position:relative;z-index:1}
+.cine-search input{height:50px;margin:0;min-width:0;flex:1;border-radius:14px;font-size:15px;background:rgba(0,0,0,.35)}
+.cine-search button{white-space:nowrap;border-radius:14px}
+.cine-sources-details{margin-top:20px}.cine-sources-details:empty{display:none}
+.cine-free-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:44px 0 14px}.cine-free-head h2{margin:7px 0}
+.cine-archive-search{max-width:760px;margin:14px 0}
+.cine-more{display:flex;justify-content:center;margin:18px 0 36px}
+.cine-providers{padding:24px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.025);margin:28px 0}
+.cine-providers h2{margin-bottom:8px}
+.cine-provider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:16px}
+.cine-provider{display:block;padding:15px;border:1px solid var(--line-2);border-radius:14px;background:rgba(255,255,255,.045);text-decoration:none;transition:background .2s,border-color .2s,transform .2s}
+.cine-provider:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.25);transform:translateY(-2px)}
+.cine-provider b{display:block}.cine-provider small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}
+.cine-sources-panel{padding:20px;border:1px solid var(--line-2);border-radius:18px;background:linear-gradient(145deg,rgba(35,35,45,.96),rgba(15,15,21,.98))}
+.cine-sources-panel h3{margin-bottom:6px}.cine-sources-panel .cine-provider-grid{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+@media(max-width:760px){.apolo-cine{padding-top:calc(var(--head) + 16px);padding-bottom:110px}.cine-hero{padding:24px 18px;border-radius:20px}.cine-search{flex-direction:column}.cine-search button{height:46px}.cine-free-head{margin-top:32px}.cine-providers{padding:17px}.bottom-nav{grid-template-columns:repeat(8,minmax(0,1fr));left:6px;right:6px;padding-left:2px;padding-right:2px}.bottom-nav button{font-size:9px;gap:2px}.bottom-nav button .nav-icon svg{width:17px;height:17px}}
+
 </style>
 <style id="apolo-player-landscape">
 /* Reproductor compacto para móviles en horizontal (incluye iPhone con viewport CSS de ~768px) */
@@ -1000,7 +1025,7 @@ body.is-guest .guest-only{display:flex}
 <body>
 <noscript><div id="apoloNoJs">Apoloprimer necesita JavaScript para reproducir el catálogo y abrir las salas.</div></noscript>
 <div id="introA" aria-hidden="true"><div class="ia-wrap"><div class="ia-glow"></div><div class="ia-ring"></div><div class="ia-ring r2"></div><svg viewBox="0 0 64 64"><defs><linearGradient id="iaA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="iaB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient><linearGradient id="iaS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="iaC"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></clipPath></defs><g class="ia-fill"><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#iaA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#iaB)"/></g><g clip-path="url(#iaC)"><rect class="ia-sheen" x="14" y="0" width="22" height="64" fill="url(#iaS)" transform="skewX(-18)"/></g><path class="ia-line" d="M2 61 25 4h14l23 57H47L32 24 17 61Z"/></svg></div><div class="ia-bar"></div></div>
-<header class="stream-header"><div class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient></defs><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#lgA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#lgB)"/><path d="M13 50c10-8 24-7 40 5" fill="none" stroke="#ff6a4a" stroke-width="1" opacity=".7"/></svg><span class="logo-text"><span class="logo-name"><b>APOLO</b><i>PRIMER</i></span><small>TU CINE PRIVADO</small></span></div><nav class="top-nav"><a class="nav-active" href="#" data-go="home">Inicio</a><a href="#" data-go="explore">Explorar</a><a href="#" data-go="search">Buscar</a><a href="#" data-go="mylist">Mi lista</a><a href="#" data-go="downloads">Descargas</a><a href="#" data-go="rooms">Salas</a></nav><div class="right header-actions"><button class="icon-action" id="searchJump" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button><button class="account-chip" id="accountChip" type="button" aria-label="Abrir cuenta"><span class="account-chip-avatar" id="headerAvatar">A</span><span class="account-chip-name" id="headerAccountName">Entrar</span><span class="account-chip-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button></div></header>
+<header class="stream-header"><div class="logo"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#e0201b"/><stop offset="1" stop-color="#9b0610"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c0309"/><stop offset="1" stop-color="#c10f17"/></linearGradient></defs><path d="M2 61 25 4h14l23 57H47L32 24 17 61Z" fill="url(#lgA)"/><path d="M25 4h14l5 12-12 8Z" fill="#ff8a5c" opacity=".55"/><path d="M13 50c10-8 24-7 40 5l1 6H47L41 47c-8-3-17-2-24 7Z" fill="url(#lgB)"/><path d="M13 50c10-8 24-7 40 5" fill="none" stroke="#ff6a4a" stroke-width="1" opacity=".7"/></svg><span class="logo-text"><span class="logo-name"><b>APOLO</b><i>PRIMER</i></span><small>TU CINE PRIVADO</small></span></div><nav class="top-nav"><a class="nav-active" href="#" data-go="home">Inicio</a><a href="#" data-go="explore">Explorar</a><a href="#" data-go="search">Buscar</a><a href="#" data-go="cine">APOLO CINE</a><a href="#" data-go="mylist">Mi lista</a><a href="#" data-go="downloads">Descargas</a><a href="#" data-go="rooms">Salas</a></nav><div class="right header-actions"><button class="icon-action" id="searchJump" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button><button class="account-chip" id="accountChip" type="button" aria-label="Abrir cuenta"><span class="account-chip-avatar" id="headerAvatar">A</span><span class="account-chip-name" id="headerAccountName">Entrar</span><span class="account-chip-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></button></div></header>
 <section id="featuredHero" class="stream-hero app-screen" data-screen="home"><div class="hero-bg" id="heroBg"></div><video id="featuredPreviewVideo" class="featured-preview-video" muted playsinline preload="none" aria-hidden="true"></video><div class="hero-shade"></div><div class="hero-poster" id="heroPoster" aria-hidden="true"><i></i></div><div class="hero-dots" id="heroDots" aria-label="Películas destacadas"></div><div class="hero-content" id="heroContent"><div class="eyebrow" id="featuredEyebrow">DESTACADO EN APOLOPRIMER</div><h1 id="featuredTitle">Tu cine. Tu mundo.</h1><p id="featuredDescription">Descubre películas y comparte una función con tus amigos desde cualquier lugar.</p><div class="hero-actions"><button id="featuredPlay"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>Reproducir</button><button class="secondary" id="featuredList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Mi lista</button></div><div class="guest-cta guest-only" id="guestCta" role="button" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Regístrate gratis para ver películas · <b>Crear cuenta</b></span></div></div><div class="hero-meta">Películas · Series · Estrenos</div>
 <div class="home-category-wrap" id="homeCategoryWrap">
  <button class="home-category-trigger" id="homeCategoryTrigger" type="button" aria-haspopup="true" aria-expanded="false">Categorías <span aria-hidden="true">▾</span></button>
@@ -1027,6 +1052,7 @@ body.is-guest .guest-only{display:flex}
 <section class="section stream-section app-screen" id="explorar" data-screen="explore"><div class="section-heading"><h2>Explorar</h2><span class="muted small">Encuentra algo para ver</span></div><div class="category-pills" id="categoryPills"><button class="active" data-category="Todos">Todos</button><button data-category="Acción">Acción</button><button data-category="Terror">Terror</button><button data-category="Comedia">Comedia</button><button data-category="Drama">Drama</button><button data-category="Romance">Romance</button><button data-category="Ciencia ficción">Ciencia ficción</button><button data-category="Series">Series</button><button data-category="Anime">Anime</button><button data-category="Animación">Animación</button><button data-category="Clásicos">Clásicos</button><button data-category="Suspenso">Suspenso</button></div><div class="movie-rail" id="exploreMovies"></div></section>
 <section class="section stream-section app-screen" id="buscar" data-screen="search"><div class="section-heading"><h2>Buscar en Apoloprimer</h2></div><input id="catalogSearch" type="search" autocomplete="off" placeholder="Título, año, categoría… incluso si no recuerdas el nombre exacto"><p class="muted small" style="margin:9px 2px">Resultados de tu biblioteca</p><div class="movie-rail" id="searchResults"></div><div class="section-heading" style="margin-top:28px"><h2>Explorar más títulos</h2></div><p class="muted small" id="globalSearchStatus" aria-live="polite"></p><div class="movie-rail" id="globalSearchResults"></div><div id="externalSeriesDetails" class="section" style="margin-top:22px"></div><p class="muted small">Las fichas externas muestran información y episodios. Para reproducirlos, el archivo debe estar subido legalmente a tu biblioteca.</p></section>
 <section class="section stream-section app-screen" id="descargas" data-screen="downloads"><div class="section-heading"><h2>Mis descargas</h2><span class="muted small">Archivos solicitados desde tu biblioteca</span></div><p class="muted small">Las descargas se guardan en el dispositivo mediante el navegador. El progreso y la opción de reanudar dependen del gestor de descargas del dispositivo.</p><div id="downloadLibrary" class="download-library"><div class="download-empty"><b>Todavía no has descargado contenido</b><p class="muted small">Abre una película de tu catálogo y pulsa Descargar.</p></div></div></section>
+<section class="section stream-section app-screen apolo-cine" data-screen="cine" id="apoloCine"><div class="cine-hero"><div class="cine-kicker">EL BUSCADOR UNIVERSAL DE APOLOPRIMER</div><h1>APOLO <span>CINE</span></h1><p>Busca películas y series, encuentra opciones gratuitas y reproduce aquí mismo los títulos con licencia abierta.</p><div class="cine-search"><input id="cineSearchInput" type="search" placeholder="¿Qué película quieres encontrar?" autocomplete="off"><button id="cineSearchBtn" type="button">Buscar película</button></div><p id="cineSearchStatus" class="muted small" aria-live="polite">Busca un título para consultar fichas y opciones de visualización.</p></div><div class="section-heading"><h2>Resultados de búsqueda</h2><span class="muted small">Películas y series</span></div><div id="cineSearchResults" class="movie-rail"></div><div id="cineSourcesDetails" class="cine-sources-details"></div><div class="cine-free-head"><div><span class="cine-kicker">GRATIS Y REPRODUCIBLE</span><h2>Películas con licencia abierta</h2><p class="muted small">Catálogo de Internet Archive. Verificamos que cada ficha declare dominio público o una licencia Creative Commons compatible y que incluya un archivo de video.</p></div></div><div class="cine-search cine-archive-search"><input id="legalMovieSearchInput" type="search" placeholder="Buscar en películas gratuitas (opcional)" autocomplete="off"><button id="legalMovieSearchBtn" type="button" class="secondary">Buscar gratis</button></div><p id="legalMovieStatus" class="muted small" aria-live="polite">Pulsa “Cargar películas gratis” para consultar el catálogo disponible.</p><div id="legalMovieResults" class="movie-rail"></div><div class="cine-more"><button id="legalMovieMoreBtn" type="button">Cargar películas gratis</button></div><div class="cine-providers"><h2>Más catálogos gratuitos</h2><p class="muted small">Busca el título en las plataformas oficiales. La disponibilidad depende del país y del catálogo; algunas requieren cuenta o biblioteca.</p><div class="cine-provider-grid" id="cineProviderGrid"></div></div></section>
 <section class="panel hidden app-screen" data-screen="home" id="adminPanel">
  <h2>Panel de administración</h2><p class="muted small">Solo las cuentas autorizadas como administradoras pueden subir contenido.</p>
  
@@ -1094,7 +1120,7 @@ body.is-guest .guest-only{display:flex}
 </main>
 <nav class="bottom-nav" aria-label="Navegación principal">
 <button class="active" data-go="home" aria-label="Inicio"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.7a.5.5 0 0 1-.5.5h-6v-7h-5v7h-6a.5.5 0 0 1-.5-.5z"/></svg></span><b>Inicio</b></button>
-<button data-go="explore" aria-label="Explorar"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><b>Explorar</b></button>
+<button data-go="explore" aria-label="Explorar"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><b>Explorar</b></button><button data-go="cine" aria-label="APOLO CINE"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3zM3 9h3m12 0h3M3 15h3m12 0h3"/></svg></span><b>Cine</b></button>
 <button data-go="search" aria-label="Buscar"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></span><b>Buscar</b></button>
 <button data-go="downloads" aria-label="Descargas"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 20h16"/></svg></span><b>Descargas</b></button>
 <button data-go="mylist" aria-label="Mi lista"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg></span><b>Mi lista</b></button>
@@ -3633,6 +3659,64 @@ async function loadLegalMovies(reset=false){
   console.error('Catálogo legal:',error);
  }finally{btn.disabled=false}
 }
+
+/* APOLO CINE: búsqueda de metadatos + catálogos gratuitos oficiales. */
+let cineSearchToken=0;
+const cineProviders=[
+ {name:'Tubi',detail:'Películas y series gratis con anuncios',url:q=>'https://tubitv.com/search/'+encodeURIComponent(q)},
+ {name:'Pluto TV',detail:'Canales y películas gratis con anuncios',url:()=> 'https://pluto.tv/us'},
+ {name:'Plex',detail:'Películas gratuitas y canales con anuncios',url:q=>'https://watch.plex.tv/search?q='+encodeURIComponent(q)},
+ {name:'The Roku Channel',detail:'Películas gratuitas con anuncios',url:()=> 'https://therokuchannel.roku.com/'},
+ {name:'Kanopy',detail:'Streaming gratuito con biblioteca participante',url:q=>'https://www.kanopy.com/en/search?query='+encodeURIComponent(q)},
+ {name:'JustWatch',detail:'Compara dónde ver el título y filtra opciones gratuitas',url:q=>'https://www.justwatch.com/us/search?q='+encodeURIComponent(q)}
+];
+function renderCineProviders(query=''){
+ const box=$('cineProviderGrid');if(!box)return;box.replaceChildren();
+ cineProviders.forEach(p=>{const a=document.createElement('a');a.className='cine-provider';a.href=p.url(query);a.target='_blank';a.rel='noopener noreferrer';const b=document.createElement('b');b.textContent=p.name;const small=document.createElement('small');small.textContent=p.detail;a.append(b,small);box.append(a)});
+}
+function renderCineSources(name){
+ const box=$('cineSourcesDetails');if(!box)return;box.replaceChildren();
+ const panel=document.createElement('section');panel.className='cine-sources-panel';
+ const h=document.createElement('h3');h.textContent='Buscar “'+name+'” en plataformas gratuitas';
+ const note=document.createElement('p');note.className='muted small';note.textContent='Estos enlaces abren catálogos oficiales para comprobar si el título está disponible gratis en tu región. No se afirma disponibilidad hasta que el proveedor la confirme.';
+ const grid=document.createElement('div');grid.className='cine-provider-grid';
+ cineProviders.forEach(p=>{const a=document.createElement('a');a.className='cine-provider';a.href=p.url(name);a.target='_blank';a.rel='noopener noreferrer';const b=document.createElement('b');b.textContent=p.name;const d=document.createElement('small');d.textContent=p.detail;a.append(b,d);grid.append(a)});
+ panel.append(h,note,grid);box.append(panel);
+}
+async function searchApoloCine(){
+ const input=$('cineSearchInput'),status=$('cineSearchStatus'),box=$('cineSearchResults');
+ const query=(input?.value||'').trim();if(!query){status.textContent='Escribe el nombre de una película o serie.';input?.focus();return}
+ const token=++cineSearchToken;box.replaceChildren();$('cineSourcesDetails').replaceChildren();status.textContent='Buscando películas y series…';renderCineProviders(query);
+ try{
+  const groups=await Promise.all(['movie','series'].map(async type=>{
+   const response=await fetch(API_META+'/search?q='+encodeURIComponent(query)+'&type='+type);if(!response.ok)return [];
+   const payload=await response.json();const rows=Array.isArray(payload.metas)?payload.metas:Array.isArray(payload.results)?payload.results:[];
+   return rows.map(item=>({...item,_apoloType:type}));
+  }));
+  if(token!==cineSearchToken)return;
+  const seen=new Set(),results=groups.flat().map(item=>({item,title:item.name||item.title||item.original_title||'',year:String(item.releaseInfo||item.year||item.released||'').match(/(?:19|20)\d{2}/)?.[0]||''}))
+   .filter(x=>x.title&&!seen.has(x.title.toLowerCase())&&seen.add(x.title.toLowerCase())).slice(0,24);
+  results.forEach(({item,title,year})=>{
+   const card=document.createElement('article');card.className='movie';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Ver fuentes para '+title);
+   const poster=document.createElement('div');poster.className='poster';const image=item.poster||item.poster_url||item.cover_url||'';
+   if(image)poster.style.backgroundImage=cssUrl(image);else poster.textContent='APOLO CINE';
+   const info=document.createElement('div');info.className='movie-info';const name=document.createElement('b');name.className='movie-card-title';name.textContent=title;
+   const meta=document.createElement('small');meta.textContent=[year,item._apoloType==='series'?'Serie':'Película'].filter(Boolean).join(' · ');
+   const action=document.createElement('button');action.type='button';action.className='secondary';action.textContent='Buscar dónde verla gratis';
+   const open=()=>{renderCineSources(title);$('cineSourcesDetails').scrollIntoView({behavior:'smooth',block:'nearest'})};
+   action.onclick=e=>{e.stopPropagation();open()};card.onclick=open;card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+   info.append(name,meta,action);card.append(poster,info);box.append(card);
+  });
+  status.textContent=results.length?'Encontramos '+results.length+' fichas. Elige una para buscarla en catálogos gratuitos oficiales.':'No encontramos ese título. Prueba el nombre original o una búsqueda más corta.';
+ }catch(error){if(token!==cineSearchToken)return;status.textContent='No se pudo consultar el catálogo externo. Inténtalo de nuevo más tarde.';console.error('APOLO CINE:',error)}
+}
+$('cineSearchBtn').addEventListener('click',searchApoloCine);
+$('cineSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchApoloCine()}});
+$('legalMovieSearchBtn').addEventListener('click',()=>{legalMovieQuery=$('legalMovieSearchInput').value.trim();$('legalMovieMoreBtn').textContent='Cargar más películas';loadLegalMovies(true)});
+$('legalMovieSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('legalMovieSearchBtn').click()});
+$('legalMovieMoreBtn').addEventListener('click',()=>{if(legalMoviePage===1&&legalMovieSeen.size===0)loadLegalMovies(true);else loadLegalMovies()});
+renderCineProviders();
+
 init();
 
 /* Capa profesional: animaciones e interacción */
