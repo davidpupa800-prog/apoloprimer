@@ -3691,7 +3691,7 @@ async function renderCineSources(name){
  const results=document.createElement('div');results.className='movie-rail';
  panel.append(h,note,results);box.append(panel);
  try{
-  const query='mediatype:movies AND '+legalMovieLicenseQuery+' AND title:('+String(name).replace(/[+\\-!(){}\\[\\]^"~*?:\\\\/]/g,' ').trim()+')';
+  const query='mediatype:movies AND '+legalMovieLicenseQuery+' AND title:('+String(name).replace(/[^a-zA-Z0-9\\sáéíóúÁÉÍÓÚñÑüÜ]/g,' ').trim()+')';
   const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent(query)+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=licenseurl&rows=30&page=1&sort[]=downloads+desc&output=json';
   const response=await fetch(url,{headers:{Accept:'application/json'}});
   if(!response.ok)throw new Error('HTTP '+response.status);
